@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+awgn_autoencoder_results
+awgn_autoencoder_weights_conventional_training
+awgn_autoencoder_weights_rl_training
