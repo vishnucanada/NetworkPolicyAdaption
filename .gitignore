@@ -1,5 +1,8 @@
 __pycache__/
 *.pyc
+.env
 awgn_autoencoder_results
 awgn_autoencoder_weights_conventional_training
 awgn_autoencoder_weights_rl_training
+.vscode/
+launch.json

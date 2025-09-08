@@ -179,7 +179,7 @@ def rl_based_training(model):
     optimizer_tx = tf.keras.optimizers.Adam()
     optimizer_rx = tf.keras.optimizers.Adam()
 
-    @tf.function(jit_compile=True)
+    #@tf.function(jit_compile=True)
     def train_tx():
         ebno_db = tf.random.uniform([training_batch_size], ebno_db_min, ebno_db_max)
         with tf.GradientTape() as tape:
@@ -187,7 +187,7 @@ def rl_based_training(model):
         grads = tape.gradient(tx_loss, tape.watched_variables(), unconnected_gradients=tf.UnconnectedGradients.ZERO)
         optimizer_tx.apply_gradients(zip(grads, tape.watched_variables()))
 
-    @tf.function(jit_compile=True)
+    #@tf.function(jit_compile=True)
     def train_rx():
         ebno_db = tf.random.uniform([training_batch_size], ebno_db_min, ebno_db_max)
         with tf.GradientTape() as tape:
@@ -220,7 +220,7 @@ class Baseline(Model):
         self._channel = AWGN()
         self._demapper = Demapper("app", constellation=self.constellation)
         self._decoder = LDPC5GDecoder(self._encoder, hard_out=True)
-
+    
     def call(self, batch_size, ebno_db):
         if len(ebno_db.shape) == 0:
             ebno_db = tf.fill([batch_size], ebno_db)
@@ -273,9 +273,9 @@ def evaluate():
 
 if __name__ == "__main__":
     # Conventional Training
-    model_conv = E2ESystemConventionalTraining(training=True)
-    conventional_training(model_conv)
-    save_weights(model_conv, model_weights_path_conventional)
+    #model_conv = E2ESystemConventionalTraining(training=True)
+    #conventional_training(model_conv)
+    #save_weights(model_conv, model_weights_path_conventional)
 
     # RL-based Training
     model_rl = E2ESystemRLTraining(training=True)
