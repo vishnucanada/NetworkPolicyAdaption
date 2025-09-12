@@ -5,19 +5,8 @@ from tensorflow.keras.layers import Layer, Dense
 import numpy as np
 import pickle
 
-# GPU configuration
-if os.getenv("CUDA_VISIBLE_DEVICES") is None: os.environ["CUDA_VISIBLE_DEVICES"] = "0"
-os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
-gpus = tf.config.list_physical_devices('GPU')
-if gpus: tf.config.experimental.set_memory_growth(gpus[0], True)
-tf.get_logger().setLevel('ERROR')
 
-# Import Sionna
-try:
-    import sionna.phy
-except ImportError:
-    os.system("pip install sionna")
-    import sionna.phy
+import sionna.phy
 
 from sionna.phy import Block
 from sionna.phy.channel import AWGN
@@ -140,40 +129,86 @@ class E2ESystemRLTraining(Model):
             self._decoder = LDPC5GDecoder(self._encoder, hard_out=True)
 
     def call(self, batch_size, ebno_db, perturbation_variance=tf.constant(0.0)):
+        print(f"batch_size: {batch_size}")
+        print(f"ebno_db: {ebno_db.shape} {ebno_db.dtype} {ebno_db.numpy() if hasattr(ebno_db, 'numpy') else ebno_db}")
+
         if len(ebno_db.shape) == 0:
             ebno_db = tf.fill([batch_size], ebno_db)
+        print(f"ebno_db after fill: {ebno_db.shape}")
+
         no = ebnodb2no(ebno_db, num_bits_per_symbol, coderate)
+        print(f"no: {no.shape}")
+
         no = expand_to_rank(no, 2)
+        print(f"no after expand: {no.shape}")
+
         if self._training:
             c = self._binary_source([batch_size, n])
+            print(f"c (coded bits): {c.shape}")
         else:
             b = self._binary_source([batch_size, k])
+            print(f"b (info bits): {b.shape}")
             c = self._encoder(b)
+            print(f"c (coded bits): {c.shape}")
+
         points = tf.complex(self.points_r, self.points_i)
+        print(f"points (constellation): {points.shape}")
+
         self.constellation.points = points
+
         x = self._mapper(c)
-        epsilon_r = tf.random.normal(tf.shape(x))*tf.sqrt(0.5*perturbation_variance)
-        epsilon_i = tf.random.normal(tf.shape(x))*tf.sqrt(0.5*perturbation_variance)
+        print(f"x (mapped symbols): {x.shape}")
+
+        epsilon_r = tf.random.normal(tf.shape(x)) * tf.sqrt(0.5 * perturbation_variance)
+        epsilon_i = tf.random.normal(tf.shape(x)) * tf.sqrt(0.5 * perturbation_variance)
+        print(f"epsilon_r: {epsilon_r.shape}, epsilon_i: {epsilon_i.shape}")
+
         epsilon = tf.complex(epsilon_r, epsilon_i)
+        print(f"epsilon (complex): {epsilon.shape}")
+
         x_p = x + epsilon
+        print(f"x_p (perturbed symbols): {x_p.shape}")
+
         y = self._channel(x_p, no)
+        print(f"y (received symbols): {y.shape}")
+
         y = tf.stop_gradient(y)
         llr = self._demapper(y, no)
+        print(f"llr (log-likelihood ratios): {llr.shape}")
+
         if self._training:
-            c = tf.reshape(c, [-1, num_symbols_per_codeword, num_bits_per_symbol])
-            bce = tf.reduce_mean(tf.nn.sigmoid_cross_entropy_with_logits(c, llr), axis=2)
+            c_reshaped = tf.reshape(c, [-1, num_symbols_per_codeword, num_bits_per_symbol])
+            print(f"c_reshaped: {c_reshaped.shape}")
+
+            bce = tf.reduce_mean(tf.nn.sigmoid_cross_entropy_with_logits(c_reshaped, llr), axis=2)
+            print(f"bce (cross-entropy): {bce.shape}")
+
             rx_loss = tf.reduce_mean(bce)
+            print(f"rx_loss: {rx_loss.shape}")
+
             bce = tf.stop_gradient(bce)
             x_p = tf.stop_gradient(x_p)
             p = x_p - x
+            print(f"p (perturbation diff): {p.shape}")
+
             tx_loss = tf.square(tf.math.real(p)) + tf.square(tf.math.imag(p))
+            print(f"tx_loss (pre-weight): {tx_loss.shape}")
+
             tx_loss = -bce * tx_loss / rl_perturbation_var
+            print(f"tx_loss (weighted): {tx_loss.shape}")
+
             tx_loss = tf.reduce_mean(tx_loss)
+            print(f"tx_loss (final): {tx_loss.shape}")
+
+            exit()
             return tx_loss, rx_loss
         else:
             llr = tf.reshape(llr, [-1, n])
+            print(f"llr (reshaped): {llr.shape}")
             b_hat = self._decoder(llr)
+            print(f"b_hat (decoded bits): {b_hat.shape}")
             return b, b_hat
+        
 
 def rl_based_training(model):
     optimizer_tx = tf.keras.optimizers.Adam()

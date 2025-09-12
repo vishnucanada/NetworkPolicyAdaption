@@ -1,0 +1,15 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+2025-09-11 22:13:37.301266: E external/local_xla/xla/stream_executor/stream_executor_internal.h:177] SetPriority unimplemented for this stream.
+EbNo [dB] |        BER |       BLER |  bit errors |    num bits | block errors |  num blocks | runtime [s] |    status
+---------------------------------------------------------------------------------------------------------------------------------------
+      0.0 | 7.1752e-02 | 7.1796e-01 |      601897 |     8388608 |        11763 |       16384 |        18.7 |reached target block errors
+     0.25 | 4.6068e-02 | 5.3143e-01 |      386448 |     8388608 |         8707 |       16384 |        15.2 |reached target block errors
+      0.5 | 2.7339e-02 | 3.4943e-01 |      229336 |     8388608 |         5725 |       16384 |        14.5 |reached target block errors
+     0.75 | 1.3326e-02 | 1.9714e-01 |      111788 |     8388608 |         3230 |       16384 |        13.7 |reached target block errors
+      1.0 | 6.1473e-03 | 9.8633e-02 |       51567 |     8388608 |         1616 |       16384 |        13.9 |reached target block errors
+     1.25 | 2.2165e-03 | 4.0771e-02 |       18593 |     8388608 |          668 |       16384 |        15.7 |reached target block errors
+      1.5 | 7.7820e-04 | 1.4038e-02 |        6528 |     8388608 |          230 |       16384 |        14.7 |reached target block errors
+     1.75 | 2.4064e-04 | 5.2897e-03 |        6056 |    25165824 |          260 |       49152 |        43.5 |reached target block errors
+      2.0 | 5.3763e-05 | 1.2152e-03 |        4961 |    92274688 |          219 |      180224 |       165.6 |reached target block errors
+     2.25 | 1.3244e-05 | 2.9210e-04 |        4666 |   352321536 |          201 |      688128 |       544.1 |reached target block errors
+      2.5 | 2.1791e-06 | 6.1035e-05 |        1828 |   838860800 |          100 |     1638400 |      1193.1 |reached max iterations
