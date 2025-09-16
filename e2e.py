@@ -18,9 +18,9 @@ from sionna.phy.utils import sim_ber
 # Parameters
 sionna.phy.config.seed = 42
 ebno_db_min, ebno_db_max = 4.0, 8.0
-num_bits_per_symbol = 6
+num_bits_per_symbol = 4
 coderate = 0.5
-n = 1500
+n = 1024
 num_symbols_per_codeword = n // num_bits_per_symbol
 k = int(n * coderate)
 training_batch_size = tf.constant(128, tf.int32)
@@ -130,7 +130,7 @@ class E2ESystemRLTraining(Model):
 
     def call(self, batch_size, ebno_db, perturbation_variance=tf.constant(0.0)):
         print(f"batch_size: {batch_size}")
-        print(f"ebno_db: {ebno_db.shape} {ebno_db.dtype} {ebno_db.numpy() if hasattr(ebno_db, 'numpy') else ebno_db}")
+        #print(f"ebno_db: {ebno_db.shape}")
 
         if len(ebno_db.shape) == 0:
             ebno_db = tf.fill([batch_size], ebno_db)
@@ -207,6 +207,7 @@ class E2ESystemRLTraining(Model):
             print(f"llr (reshaped): {llr.shape}")
             b_hat = self._decoder(llr)
             print(f"b_hat (decoded bits): {b_hat.shape}")
+            exit()
             return b, b_hat
         
 

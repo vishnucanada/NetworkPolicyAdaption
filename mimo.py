@@ -43,29 +43,44 @@ class Model(Block):
                                          add_awgn=True,
                                          return_channel=True)
 
-    @tf.function(jit_compile=True)
+    #@tf.function(jit_compile=True)
     def call(self, batch_size, ebno_db):
-        b = self.binary_source([batch_size, self.num_tx_ant, self.k])
-        c = self.encoder(b)
+        print(f'Batch Size: {batch_size}')
+        print(f'Number of Transmitters: {self.num_tx_ant}')
+        print(f'Number of Recievers: {self.num_rx_ant}')
 
+        print(f'ebno_db: {ebno_db.shape}')
+        b = self.binary_source([batch_size, self.num_tx_ant, self.k])
+        print(f'c (coded bits) Shape: {b.shape}')
+        c = self.encoder(b)
+        print(f'Encode shape: {c.shape}')
         x = self.mapper(c)
+        print(f'Mapper (before) shape: {x.shape}')
         shape = tf.shape(x)
         x = tf.reshape(x, [-1, self.num_tx_ant])
+
+        print(f'x Mapper (after) shape: {x.shape}')
 
         no = ebnodb2no(ebno_db, self.num_bits_per_symbol, self.coderate)
         no *= np.sqrt(self.num_rx_ant)
 
+        print(f'NO {no.shape}')
         y, h = self.channel(x, no)
+        print(f'Channel output :{y.shape} and {h.shape}')
         s = tf.complex(no*tf.eye(self.num_rx_ant, self.num_rx_ant), 0.0)
 
+        print(f'Complex conversion: {s.shape}')
         x_hat, no_eff = lmmse_equalizer(y, h, s)
 
+        print(f'LLMSE :{x_hat.shape} and {no_eff.shape}')
         x_hat = tf.reshape(x_hat, shape)
         no_eff = tf.reshape(no_eff, shape)
 
         llr = self.demapper(x_hat, no_eff)
         b_hat = self.decoder(llr)
 
+        print(f'LLR shape {llr.shape}')
+        exit()
         return b,  b_hat
 
 def main():
@@ -73,15 +88,15 @@ def main():
     ber_plot = PlotBER()
     
     # Simulate uncorrelated channel
-    model1 = Model()
-    print("Simulating uncorrelated channel...")
-    ber_plot.simulate(model1,
-            np.arange(-2.5, 0.25, 0.25),
-            batch_size=4096,
-            max_mc_iter=1000,
-            num_target_block_errors=100,
-            legend="Uncorrelated",
-            show_fig=False)
+    #model1 = Model()
+    #print("Simulating uncorrelated channel...")
+    #ber_plot.simulate(model1,
+    #        np.arange(-2.5, 0.25, 0.25),
+    #        batch_size=4096,
+    #        max_mc_iter=1000,
+    #        num_target_block_errors=100,
+    #        legend="Uncorrelated",
+    #        show_fig=False)
     
     # Simulate correlated channel
     r_tx = exp_corr_mat(0.4, 4)
@@ -89,8 +104,8 @@ def main():
     model2 = Model(KroneckerModel(r_tx, r_rx))
     print("Simulating correlated channel...")
     ber_plot.simulate(model2,
-            np.arange(0, 2.6, 0.25),
-            batch_size=4096,
+            np.arange(4.0, 8.0, 0.5),
+            batch_size=128,
             max_mc_iter=1000,
             num_target_block_errors=200,
             legend="Kronecker model")
