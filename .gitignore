@@ -7,3 +7,4 @@ awgn_autoencoder_weights_rl_training
 .vscode/
 launch.json
 notes/
+models/
