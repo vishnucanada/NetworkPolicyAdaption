@@ -36,7 +36,7 @@ class TrainableConstellationLayer(tf.keras.layers.Layer):
         self.points_i = self.add_weight(
             name="points_imag",
             shape=self.initial_points.shape,
-            initializer=tf.constant_initializer(initial_points_points_imag),
+            initializer=tf.constant_initializer(initial_points_imag),
             trainable=True
         )
         super().build(input_shape)

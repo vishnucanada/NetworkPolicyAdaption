@@ -107,7 +107,6 @@ class MIMO_Fixed(tf.keras.Model):
             return_channel=True
         )
         
-        print(f"✅ MIMO_Fixed initialized (training={self.training})")
 
     def call(self, batch_size, ebno_db, perturbation_variance=tf.constant(0.0)):
         # Step 1: Generate/encode bits
@@ -209,38 +208,29 @@ class MIMO_Fixed(tf.keras.Model):
 
 
 if __name__ == "__main__":
-    print("🎯 MIMO System End-to-End Test (with Zero-Forcing Fix)")
-    print("🚀 Using sionna.sim_ber for robust evaluation")
-    print("=" * 60)
+    
 
     # Define the model for the simulation
-    model = MIMO_Fixed(training=False)
+    model_train = MIMO_Fixed(training=True)
+
+    model_train.save_weights(MODEL_DIR)
+
 
     # Set simulation parameters
-    ebno_dbs = np.arange(0, 21, 5)  # Test from 0 to 20 dB in steps of 5
+    ebno_dbs = np.arange(4.0, 8.0, 0.5)  
     batch_size = 128
-    num_target_block_errors = 100 # Stop after 100 block errors for statistical significance
+    num_target_block_errors = 1000 # Stop after 100 block errors for statistical significance
     max_mc_iter = 100 # Run at most 100 iterations per point
+
+    model_test = MIMO_Fixed(training=False)
+    model_test.load_weights(MODEL_DIR)
 
     # Run the simulation
     ber, bler = sim_ber(
-        model,
+        model_test,
         ebno_dbs=ebno_dbs,
         batch_size=batch_size,
         num_target_block_errors=num_target_block_errors,
         max_mc_iter=max_mc_iter,
         verbose=True
     )
-
-    print("\n📊 Final Simulation Results:")
-    print("EbNo [dB] | BER        | BLER")
-    print("----------|------------|----------")
-    for i, ebno in enumerate(ebno_dbs):
-        print(f"{ebno:9.1f} | {ber[i]:<10.4e} | {bler[i]:<8.4f}")
-
-    print("\n📋 Summary of the Fix:")
-    print("=" * 40)
-    print("1. Replaced the buggy `lmmse_equalizer` from Sionna.")
-    print("2. Implemented a robust `Zero-Forcing` equalizer.")
-    print("3. The system is now fully functional and produces valid results.")
-    print("\n✅ The BER 0.5 and BLER 1.0 bug is officially SOLVED! 🎉")
