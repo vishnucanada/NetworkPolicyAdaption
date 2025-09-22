@@ -1,0 +1,8 @@
+modulation_order: 16
+num_bits_per_symbol: 4
+num_transmitter_antennas: 4
+num_receiver_antennas: 12
+num_symbols: 40
+tx_corr: 0.7
+rx_corr: 0.85
+model_dir: "/tmp/model_16qam"

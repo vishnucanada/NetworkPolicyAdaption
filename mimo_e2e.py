@@ -4,7 +4,7 @@ import numpy as np
 import time
 import matplotlib.pyplot as plt
 from dotenv import load_dotenv
-
+import yaml
 import sionna
 from sionna.phy import Block
 from sionna.phy.utils import ebnodb2no, compute_ser, compute_ber, PlotBER, sim_ber
@@ -17,9 +17,10 @@ from sionna.phy.fec.ldpc.encoding import LDPC5GEncoder
 from sionna.phy.fec.ldpc.decoding import LDPC5GDecoder
 
 load_dotenv()
-MODEL_DIR = os.environ.get('MODEL_DIR', '/tmp/model')
+#MODEL_DIR = os.environ.get('MODEL_DIR', '/tmp/model')
+CONFIG_PATH = os.environ.get('CONFIG_DIR')
+RESULTS_DIR = os.environ.get('RESULTS_DIR')
 
-# Set random seeds for reproducibility
 tf.random.set_seed(42)
 np.random.seed(42)
 
@@ -60,17 +61,19 @@ class TrainableConstellationLayer(tf.keras.layers.Layer):
 class MIMO_Fixed(tf.keras.Model):
     """Fixed version of the MIMO model using LMMSE equalizer."""
     
-    def __init__(self, training=False):
+    def __init__(self, config=None, training=False):
         super().__init__()
         self.training = training
-        
-        # System parameters - 64-QAM with increased complexity
-        self.codeword_length_bits = 1200  # Divisible by 4 antennas × 6 bits/symbol = 24
-        self.information_bits = 600       # Maintain 1/2 code rate
+
+        self.num_bits_per_symbol = config['num_bits_per_symbol']    
+        self.num_transmitter_antennas = config['num_transmitter_antennas']
+        self.num_receiver_antennas = config['num_receiver_antennas']
+        self.num_symbols = config['num_symbols']
+        self.tx_corr = config['tx_corr']
+        self.rx_corr = config['rx_corr']
+        self.codeword_length_bits = self.num_transmitter_antennas * self.num_symbols * self.num_bits_per_symbol  
+        self.information_bits = self.codeword_length_bits // 2
         self.code_rate = self.information_bits / self.codeword_length_bits
-        self.num_bits_per_symbol = 6      # 64-QAM
-        self.num_transmitter_antennas = 4
-        self.num_receiver_antennas = 12   # Keep reduced diversity
         self.rl_perturbation_variance = 0.01
 
         # Components
@@ -92,8 +95,8 @@ class MIMO_Fixed(tf.keras.Model):
         # Channel setup - Increased correlation for added difficulty
         #r_tx = exp_corr_mat(0.7, self.num_transmitter_antennas)  # Higher TX correlation
         #r_rx = exp_corr_mat(0.85, self.num_receiver_antennas)    # Higher RX correlation
-        r_tx = exp_corr_mat(0.75, self.num_transmitter_antennas)  # Increased from 0.7
-        r_rx = exp_corr_mat(0.9, self.num_receiver_antennas)  
+        r_tx = exp_corr_mat(self.tx_corr, self.num_transmitter_antennas)  # Increased from 0.7
+        r_rx = exp_corr_mat(self.rx_corr, self.num_receiver_antennas)  
         self.spatial_corr = KroneckerModel(r_tx, r_rx)
         
         self.channel = FlatFadingChannel(
@@ -284,7 +287,6 @@ class Training():
                       f'Grad||: {grad_norm.numpy():.3f} | LR: {current_lr.numpy():.5f} | '
                       f'Eb/No∈[{cur_min:.2f},{cur_max:.2f}] dB | PV: {pv:.4f}')
         
-        print("✅ Training Finished!")
 
 def create_mc_function(model):
     """Create a Monte Carlo function for sim_ber."""
@@ -296,50 +298,54 @@ def create_mc_function(model):
     return mc_fun
 
 if __name__ == "__main__":
-    print("🚀 Training MIMO System - Increased Difficulty")
-    print("=" * 60)
-    print("📊 System Configuration:")
-    print("   • Modulation: 64-QAM (6 bits/symbol)")
-    print(f"   • Antennas: 4 TX × 12 RX (reduced diversity)")
-    print(f"   • Channel Correlation: TX=0.7, RX=0.85 (increased)")
-    print(f"   • Learning Rate: 5e-4 → 1e-5 (polynomial decay)")
-    print(f"   • Training Range: 0-10 dB Eb/No")
-    print("=" * 60)
+    results = {
+        'MODULATION': None,
+        'CONFIG' : None,
+        'BER' : None,
+        'BLER' : None
+    }
 
-    # Create and train model
-    model_train = MIMO_Fixed(training=True)
-    # Note: Increased iterations for more challenging system
-    trainer = Training(model_train, num_iterations=1000, batch_size=128)  # More iterations for 64-QAM
-    trainer.run_training()
+    configs = ['256qam.yaml']
+    for configuration in configs:
+
+        config = None
+        with open(f'{CONFIG_PATH}{configuration}','r') as file:
+            config = yaml.safe_load(file)
+        print(config)
+        MODEL_DIR = config['model_dir']
+        model_train = MIMO_Fixed(config=config,training=True)
+
+        trainer = Training(model_train, num_iterations=1000, batch_size=256)  # More iterations for 64-QAM
+        trainer.run_training()
+        
+        model_train.save_weights(MODEL_DIR)
+
     
-    # Save trained weights
-    print(f"💾 Saving trained model weights to {MODEL_DIR}")
-    model_train.save_weights(MODEL_DIR)
+        model_test = MIMO_Fixed(config=config, training=False)
 
-    # --- Verification Step ---
-    print("\n📊 Starting BER/BLER Simulation...")
-    # Create a fresh model instance for testing
-    model_test = MIMO_Fixed(training=False)
-    # Load the weights saved from training
-    model_test.load_weights(MODEL_DIR)
-    
-    # Create the callable for sim_ber
-    mc_fun = create_mc_function(model_test)
-    
-    # Define simulation parameters - Extended range for 64-QAM
-    ebno_dbs = np.arange(0.0, 14.0, 0.5) # Extended range for 64-QAM
-    batch_size = 256
-    num_target_block_errors = 1000 # Reduce for a quicker test run
-    max_mc_iter = 100
+        model_test.load_weights(MODEL_DIR)
+        
 
-    # Run the simulation
-    ber, bler = sim_ber(
-        mc_fun,
-        ebno_dbs=ebno_dbs,
-        batch_size=batch_size,
-        num_target_block_errors=num_target_block_errors,
-        max_mc_iter=max_mc_iter,
-        verbose=True
-    )
+        mc_fun = create_mc_function(model_test)
+        
+        ebno_dbs = np.arange(0.0, 14.0, 0.125)
+        batch_size = 256
+        num_target_block_errors = 1000 
+        max_mc_iter = 100
 
-    print("✅ Simulation Complete.")
+        # Run the simulation
+        ber, bler = sim_ber(
+            mc_fun,
+            ebno_dbs=ebno_dbs,
+            batch_size=batch_size,
+            num_target_block_errors=num_target_block_errors,
+            max_mc_iter=max_mc_iter,
+            verbose=True
+        )
+        name = configuration.split('.')[0]
+        results['MODULATION'] = name
+        results['CONFIG'] = config
+        results['BER'] = ber.numpy().tolist()
+        results['BLER'] = bler.numpy().tolist()
+        with open(f'{RESULTS_DIR}{name}_mimo_results.yaml','w') as myfile:
+            yaml.dump(results, myfile)        

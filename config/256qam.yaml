@@ -1,0 +1,8 @@
+modulation_order: 256
+num_bits_per_symbol: 8
+num_transmitter_antennas: 4        # Reduced from 16 to 4
+num_receiver_antennas: 12          # Reduced from 48 to 12 (3x num_transmitter_antennas)
+num_symbols: 16                    # Reduced from 160 to 16
+tx_corr: 0.95                      
+rx_corr: 0.99
+model_dir: "/tmp/model_256qam"
