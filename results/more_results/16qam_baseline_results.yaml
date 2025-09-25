@@ -1,0 +1,30 @@
+BER:
+- 4.953613461111672e-05
+- 6.640625088039087e-06
+- 4.736328264698386e-06
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+BLER:
+- 0.001015624962747097
+- 0.0001484374952269718
+- 7.812499825377017e-05
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+CONFIG:
+  lower_bound: 4.0
+  model_dir: /tmp/model_16qam
+  modulation_order: 16
+  num_bits_per_symbol: 4
+  num_receiver_antennas: 12
+  num_symbols: 40
+  num_transmitter_antennas: 4
+  rx_corr: 0.85
+  tx_corr: 0.7
+  upper_bound: 8.0
+MODULATION: 16qam

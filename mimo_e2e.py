@@ -305,7 +305,7 @@ if __name__ == "__main__":
         'BLER' : None
     }
 
-    configs = ['256qam.yaml']
+    configs = ['16qam.yaml','64qam.yaml','256qam.yaml']
     for configuration in configs:
 
         config = None
@@ -328,10 +328,13 @@ if __name__ == "__main__":
 
         mc_fun = create_mc_function(model_test)
         
-        ebno_dbs = np.arange(0.0, 14.0, 0.125)
+        lower_bound = config['lower_bound']
+        upper_bound = config['upper_bound']
+        ebno_dbs = np.arange(lower_bound, upper_bound, 0.25)
+
         batch_size = 256
         num_target_block_errors = 1000 
-        max_mc_iter = 100
+        max_mc_iter = 1000
 
         # Run the simulation
         ber, bler = sim_ber(

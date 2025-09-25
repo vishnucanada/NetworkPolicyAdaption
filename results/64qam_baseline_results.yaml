@@ -1,0 +1,30 @@
+BER:
+- 0.1807001680135727
+- 0.1699371337890625
+- 0.15781301259994507
+- 0.1414026916027069
+- 0.11872711032629013
+- 0.09236789494752884
+- 0.058875732123851776
+- 0.03452623263001442
+BLER:
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 0.998046875
+- 0.9730902910232544
+- 0.856249988079071
+- 0.6829426884651184
+CONFIG:
+  lower_bound: 4.0
+  model_dir: /tmp/model_64qam
+  modulation_order: 64
+  num_bits_per_symbol: 6
+  num_receiver_antennas: 24
+  num_symbols: 80
+  num_transmitter_antennas: 8
+  rx_corr: 0.9
+  tx_corr: 0.8
+  upper_bound: 6.0
+MODULATION: 64qam

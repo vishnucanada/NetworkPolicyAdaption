@@ -26,65 +26,94 @@ tf.random.set_seed(42)
 np.random.seed(42)
 
 class CNNConstellationLayer(tf.keras.layers.Layer):
-    """CNN-based constellation layer that processes the Kronecker model grid or QAM points.
+    """Enhanced CNN-based constellation layer with batch normalization, dropout, and advanced techniques."""
     
-    This layer uses a series of 2D convolutions to learn a mapping from the input
-    bits to complex constellation points, potentially leveraging spatial correlations
-    in the Kronecker model.
-    """
-    def __init__(self, num_bits_per_symbol, initial_points, filters=64, kernel_size=3, **kwargs):
+    def __init__(self, num_bits_per_symbol, initial_points, filters=64, kernel_size=3, 
+                 dropout_rate=0.3, l2_reg=1e-4, use_residual=True, use_attention=False, **kwargs):
         super().__init__(**kwargs)
         self.num_bits_per_symbol = num_bits_per_symbol
         self.initial_points = initial_points.numpy() if tf.is_tensor(initial_points) else initial_points
         self.filters = filters
         self.kernel_size = kernel_size
+        self.dropout_rate = dropout_rate
+        self.l2_reg = l2_reg
+        self.use_residual = use_residual
+        self.use_attention = use_attention
         
     def build(self, input_shape):
-        # Input shape: [batch_size, num_bits_per_symbol]
-        # Reshape to [batch_size, grid_size, grid_size, 1] for 2D convolution
-        # For 16-QAM (4 bits/symbol), we can use 4x4 grid
         self.grid_size = int(2 ** (self.num_bits_per_symbol // 2))
+        kernel_regularizer = tf.keras.regularizers.l2(self.l2_reg)
         
-        # Initial projection to higher dimension
+        # Enhanced initial projection with batch norm and dropout
         self.dense1 = tf.keras.layers.Dense(
-            units=self.grid_size * self.grid_size,
-            activation='relu',
-            kernel_initializer='glorot_uniform'
+            units=self.grid_size * self.grid_size * 2,  # Increased capacity
+            kernel_initializer='he_normal',
+            kernel_regularizer=kernel_regularizer,
+            use_bias=False  # Batch norm will add bias
         )
+        self.bn1 = tf.keras.layers.BatchNormalization()
+        self.dropout1 = tf.keras.layers.Dropout(self.dropout_rate)
         
         # Reshape for CNN processing
         self.reshape = tf.keras.layers.Reshape((self.grid_size, self.grid_size, 1))
         
-        # CNN layers to process the grid
+        # First CNN block with batch norm and dropout
         self.conv1 = tf.keras.layers.Conv2D(
             filters=self.filters,
             kernel_size=self.kernel_size,
             padding='same',
-            activation='relu',
-            kernel_initializer='he_normal'
+            kernel_initializer='he_normal',
+            kernel_regularizer=kernel_regularizer,
+            use_bias=False
         )
+        self.bn2 = tf.keras.layers.BatchNormalization()
+        self.dropout2 = tf.keras.layers.Dropout(self.dropout_rate)
+        
+        # Second CNN block
         self.conv2 = tf.keras.layers.Conv2D(
             filters=self.filters,
             kernel_size=self.kernel_size,
             padding='same',
-            activation='relu',
+            kernel_initializer='he_normal',
+            kernel_regularizer=kernel_regularizer,
+            use_bias=False
+        )
+        self.bn3 = tf.keras.layers.BatchNormalization()
+        
+        # Residual connection if enabled
+        self.res_conv = tf.keras.layers.Conv2D(
+            filters=self.filters,
+            kernel_size=1,
+            padding='same',
             kernel_initializer='he_normal'
         )
         
-        # Final projection to complex points
-        self.flatten = tf.keras.layers.Flatten()
-        self.dense2 = tf.keras.layers.Dense(
-            units=2 * 2**self.num_bits_per_symbol,  # Real and imaginary parts
-            activation=None,
-            kernel_initializer='glorot_uniform'
+        
+        
+        self.dropout3 = tf.keras.layers.Dropout(self.dropout_rate)
+        
+        # Global Average Pooling instead of Flatten (better for regularization)
+        self.gap = tf.keras.layers.GlobalAveragePooling2D()
+        
+        # Enhanced final projection with separate real/imaginary paths
+        self.dense_real = tf.keras.layers.Dense(
+            units=2**self.num_bits_per_symbol,
+            kernel_initializer='glorot_uniform',
+            kernel_regularizer=kernel_regularizer
+        )
+        self.dense_imag = tf.keras.layers.Dense(
+            units=2**self.num_bits_per_symbol,
+            kernel_initializer='glorot_uniform',
+            kernel_regularizer=kernel_regularizer
         )
         
-        # Learnable scale and bias for the constellation
+        # Enhanced learnable parameters with constraints
         self.scale = self.add_weight(
             name='scale',
             shape=(1,),
             initializer=tf.constant_initializer(1.0),
-            trainable=True
+            trainable=True,
+            constraint=tf.keras.constraints.NonNeg()  # Scale should be positive
         )
         self.bias = self.add_weight(
             name='bias',
@@ -93,7 +122,14 @@ class CNNConstellationLayer(tf.keras.layers.Layer):
             trainable=True
         )
         
-        # Initialize with QAM points
+        # Power normalization constraint
+        self.power_constraint = self.add_weight(
+            name='power_constraint',
+            shape=(1,),
+            initializer=tf.constant_initializer(1.0),
+            trainable=False
+        )
+        
         self.initial_points_tensor = tf.constant(
             self.initial_points, 
             dtype=tf.complex64,
@@ -101,6 +137,83 @@ class CNNConstellationLayer(tf.keras.layers.Layer):
         )
         
         super().build(input_shape)
+    
+    def residual_block(self, x, training=False):
+        """Residual block with skip connection."""
+        if self.use_residual:
+            residual = self.res_conv(x)
+            
+        # First conv + BN + activation
+        x = self.conv1(x)
+        x = self.bn2(x, training=training)
+        x = tf.nn.leaky_relu(x, alpha=0.1)  # Better than ReLU
+        x = self.dropout2(x, training=training)
+        
+        # Second conv + BN
+        x = self.conv2(x)
+        x = self.bn3(x, training=training)
+        
+        # Add residual connection if enabled
+        x = x + residual
+        
+        x = tf.nn.leaky_relu(x, alpha=0.1)
+        return x
+    
+    def call(self, inputs, training=False):
+        """Enhanced forward pass with batch normalization and dropout."""
+        batch_size = tf.shape(inputs)[0]
+        
+        # Enhanced initial processing
+        x = self.dense1(inputs)
+        x = self.bn1(x, training=training)
+        x = tf.nn.leaky_relu(x, alpha=0.1)  # Leaky ReLU for better gradients
+        x = self.dropout1(x, training=training)
+        
+        # Reshape for CNN
+        x = self.reshape(x)
+        
+        # Process through enhanced CNN with residuals
+        x = self.residual_block(x, training=training)
+        x = self.dropout3(x, training=training)
+        
+        
+       
+        x = self.gap(x)
+        
+        # Separate real and imaginary processing (CRITICAL FIX - keep batch dimension)
+        real_part = self.dense_real(x)  # [batch_size, 2**num_bits]
+        imag_part = self.dense_imag(x)  # [batch_size, 2**num_bits]
+        
+        # Apply scale and bias
+        real_part = real_part * self.scale + self.bias
+        imag_part = imag_part * self.scale + self.bias
+        
+        # Combine to complex numbers (KEEP BATCH DIMENSION)
+        constellation = tf.complex(real_part, imag_part)  # [batch_size, 2**num_bits]
+        
+        # Power normalization (applied per batch element)
+        avg_power = tf.reduce_mean(tf.square(tf.abs(constellation)), axis=1, keepdims=True)
+        constellation = constellation / tf.sqrt(avg_power) * self.power_constraint
+        
+        # For compatibility with existing code, return average over batch
+        # But this should be changed to return the full batch in your training
+        constellation_avg = tf.reduce_mean(constellation, axis=0)
+        
+        return constellation_avg
+    
+    @property
+    def points(self):
+        """Return the current constellation points."""
+        if not hasattr(self, 'dense1'):
+            return tf.constant(self.initial_points, dtype=tf.complex64)
+            
+        try:
+            dummy_input = tf.ones([1, self.num_bits_per_symbol], dtype=tf.float32)
+            return self.call(dummy_input, training=False)
+        except Exception as e:
+            print(f"Warning: Could not generate constellation points: {e}")
+            return tf.constant(self.initial_points, dtype=tf.complex64)
+
     
     def call(self, inputs):
         """Forward pass of the CNN constellation layer.
@@ -441,7 +554,7 @@ if __name__ == "__main__":
     
 
     # List of configurations to test
-    configs = ['256qam.yaml']
+    configs = ['16qam.yaml','64qam.yaml','256qam.yaml']
     for configuration in configs:
 
         config = None
@@ -464,10 +577,13 @@ if __name__ == "__main__":
 
         mc_fun = create_mc_function(model_test)
         
-        ebno_dbs = np.arange(0.0, 14.0, 0.125)
+        lower_bound = config['lower_bound']
+        upper_bound = config['upper_bound']
+        ebno_dbs = np.arange(lower_bound, upper_bound, 0.25)
+
         batch_size = 256
         num_target_block_errors = 1000 
-        max_mc_iter = 100
+        max_mc_iter = 1000
 
         # Run the simulation
         ber, bler = sim_ber(
