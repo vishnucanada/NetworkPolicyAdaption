@@ -10,7 +10,7 @@ RESULTS_DIR = os.environ.get('RESULTS_DIR')
 
 
 def plot_qam(name=None):
-    models = ['baseline', 'mimo', 'npa']
+    models = ['baseline', 'npa']
     results = {}
     
     for model in models:
@@ -44,7 +44,7 @@ def plot_qam(name=None):
     plt.show()
 
 
-qam = ['16qam', '64qam', '256qam']
+qam = ['16qam', '64qam']
 sns.set_theme()
 for modulation in qam:
     plot_qam(modulation)

@@ -194,7 +194,7 @@ if __name__ == "__main__":
         lower_bound = config['lower_bound']
         upper_bound = config['upper_bound']
         ebno_dbs = np.arange(lower_bound, upper_bound, 0.25)
-        batch_size = 128
+        batch_size = 256
         num_target_block_errors = 1000
         max_mc_iter = 1000
 

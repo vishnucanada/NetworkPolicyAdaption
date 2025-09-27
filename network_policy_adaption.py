@@ -468,18 +468,18 @@ class MIMO_Fixed(tf.keras.Model):
             return input_bits, recovered_bits_reshaped
 
 class Training():
-    def __init__(self, model, num_iterations=1000, batch_size=128):
+    def __init__(self, model, num_iterations=1000, batch_size=128, config=None):
         self.model = model
         self.num_iterations = num_iterations
         self.batch_size = batch_size
-        self.ebno_db_min = 0.0   # Starting lower bound; curriculum increases this over time
-        self.ebno_db_max = 10.0  # Ending upper bound; curriculum ramps towards this
+        self.ebno_db_min = config['lower_bound']   # Starting lower bound; curriculum increases this over time
+        self.ebno_db_max = config['upper_bound']   # Ending upper bound; curriculum ramps towards this
         # Learning-rate schedule for 64-QAM stability
-        self.initial_lr = 1e-3  
+        self.initial_lr = 1e-1  
         self.lr_schedule = tf.keras.optimizers.schedules.PolynomialDecay(
             initial_learning_rate=self.initial_lr,
             decay_steps=num_iterations,
-            end_learning_rate=1e-5,
+            end_learning_rate=1e-3,
             power=0.9
         )
         self.optimizer = tf.keras.optimizers.legacy.Adam(learning_rate=self.lr_schedule)
@@ -564,7 +564,7 @@ if __name__ == "__main__":
         MODEL_DIR = config['model_dir']
         model_train = MIMO_Fixed(config=config,training=True)
 
-        trainer = Training(model_train, num_iterations=1000, batch_size=256)  # More iterations for 64-QAM
+        trainer = Training(model_train, num_iterations=10000, batch_size=128, config=config)  # More iterations for 64-QAM
         trainer.run_training()
         
         model_train.save_weights(MODEL_DIR)
