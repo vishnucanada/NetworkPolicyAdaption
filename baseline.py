@@ -181,7 +181,7 @@ def create_baseline_mc(model):
     return mc_fun
 
 if __name__ == "__main__":
-    configs = ['16qam.yaml','64qam.yaml','256qam.yaml']
+    configs = ['64qam.yaml']
 
     for configuration in configs:
         with open(f'{CONFIG_PATH}{configuration}', 'r') as file:

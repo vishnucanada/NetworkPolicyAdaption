@@ -305,7 +305,7 @@ if __name__ == "__main__":
         'BLER' : None
     }
 
-    configs = ['16qam.yaml','64qam.yaml','256qam.yaml']
+    configs = ['64qam.yaml']
     for configuration in configs:
 
         config = None

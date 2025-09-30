@@ -18,15 +18,17 @@ from sionna.phy.fec.ldpc.encoding import LDPC5GEncoder
 from sionna.phy.fec.ldpc.decoding import LDPC5GDecoder
 
 load_dotenv()
-#NPA_MODEL = os.environ.get('NPA_MODEL', '/tmp/model')
+
 CONFIG_PATH = os.environ.get('CONFIG_DIR')
 RESULTS_DIR = os.environ.get('RESULTS_DIR')
-    
+
 tf.random.set_seed(42)
 np.random.seed(42)
 
+os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'  # 0=INFO, 1=WARNING, 2=ERROR, 3=FATAL
+
 class CNNConstellationLayer(tf.keras.layers.Layer):
-    """Enhanced CNN-based constellation layer with batch normalization, dropout, and advanced techniques."""
+    """Enhanced CNN-based constellation layer with proper complex number handling."""
     
     def __init__(self, num_bits_per_symbol, initial_points, filters=64, kernel_size=3, 
                  dropout_rate=0.3, l2_reg=1e-4, use_residual=True, use_attention=False, **kwargs):
@@ -46,10 +48,10 @@ class CNNConstellationLayer(tf.keras.layers.Layer):
         
         # Enhanced initial projection with batch norm and dropout
         self.dense1 = tf.keras.layers.Dense(
-            units=self.grid_size * self.grid_size * 2,  # Increased capacity
+            units=self.grid_size * self.grid_size * 2,
             kernel_initializer='he_normal',
             kernel_regularizer=kernel_regularizer,
-            use_bias=False  # Batch norm will add bias
+            use_bias=False
         )
         self.bn1 = tf.keras.layers.BatchNormalization()
         self.dropout1 = tf.keras.layers.Dropout(self.dropout_rate)
@@ -88,11 +90,9 @@ class CNNConstellationLayer(tf.keras.layers.Layer):
             kernel_initializer='he_normal'
         )
         
-        
-        
         self.dropout3 = tf.keras.layers.Dropout(self.dropout_rate)
         
-        # Global Average Pooling instead of Flatten (better for regularization)
+        # Global Average Pooling instead of Flatten
         self.gap = tf.keras.layers.GlobalAveragePooling2D()
         
         # Enhanced final projection with separate real/imaginary paths
@@ -107,16 +107,29 @@ class CNNConstellationLayer(tf.keras.layers.Layer):
             kernel_regularizer=kernel_regularizer
         )
         
-        # Enhanced learnable parameters with constraints
-        self.scale = self.add_weight(
-            name='scale',
+        # FIXED: Use real-valued parameters that affect complex constellation points
+        self.scale_real = self.add_weight(
+            name='scale_real',
             shape=(1,),
             initializer=tf.constant_initializer(1.0),
             trainable=True,
-            constraint=tf.keras.constraints.NonNeg()  # Scale should be positive
+            constraint=tf.keras.constraints.NonNeg()
         )
-        self.bias = self.add_weight(
-            name='bias',
+        self.scale_imag = self.add_weight(
+            name='scale_imag',
+            shape=(1,),
+            initializer=tf.constant_initializer(1.0),
+            trainable=True,
+            constraint=tf.keras.constraints.NonNeg()
+        )
+        self.bias_real = self.add_weight(
+            name='bias_real',
+            shape=(1,),
+            initializer='zeros',
+            trainable=True
+        )
+        self.bias_imag = self.add_weight(
+            name='bias_imag',
             shape=(1,),
             initializer='zeros',
             trainable=True
@@ -130,10 +143,21 @@ class CNNConstellationLayer(tf.keras.layers.Layer):
             trainable=False
         )
         
-        self.initial_points_tensor = tf.constant(
-            self.initial_points, 
-            dtype=tf.complex64,
-            name='initial_points'
+        # FIXED: Separate real and imaginary parts for constellation points
+        initial_real = tf.math.real(tf.cast(self.initial_points, tf.complex64))
+        initial_imag = tf.math.imag(tf.cast(self.initial_points, tf.complex64))
+        
+        self.constellation_real = self.add_weight(
+            name='constellation_real',
+            shape=(2**self.num_bits_per_symbol,),
+            initializer=tf.constant_initializer(initial_real.numpy()),
+            trainable=True
+        )
+        self.constellation_imag = self.add_weight(
+            name='constellation_imag',
+            shape=(2**self.num_bits_per_symbol,),
+            initializer=tf.constant_initializer(initial_imag.numpy()),
+            trainable=True
         )
         
         super().build(input_shape)
@@ -146,7 +170,7 @@ class CNNConstellationLayer(tf.keras.layers.Layer):
         # First conv + BN + activation
         x = self.conv1(x)
         x = self.bn2(x, training=training)
-        x = tf.nn.leaky_relu(x, alpha=0.1)  # Better than ReLU
+        x = tf.nn.leaky_relu(x, alpha=0.1)
         x = self.dropout2(x, training=training)
         
         # Second conv + BN
@@ -154,19 +178,26 @@ class CNNConstellationLayer(tf.keras.layers.Layer):
         x = self.bn3(x, training=training)
         
         # Add residual connection if enabled
-        x = x + residual
+        if self.use_residual:
+            x = x + residual
         
         x = tf.nn.leaky_relu(x, alpha=0.1)
         return x
     
     def call(self, inputs, training=False):
-        """Enhanced forward pass with batch normalization and dropout."""
+        """Enhanced forward pass with proper gradient flow."""
+        # Get current constellation points
+        constellation_points = tf.complex(self.constellation_real, self.constellation_imag)
+        
+        if inputs is None:
+            return constellation_points
+        
         batch_size = tf.shape(inputs)[0]
         
         # Enhanced initial processing
         x = self.dense1(inputs)
         x = self.bn1(x, training=training)
-        x = tf.nn.leaky_relu(x, alpha=0.1)  # Leaky ReLU for better gradients
+        x = tf.nn.leaky_relu(x, alpha=0.1)
         x = self.dropout1(x, training=training)
         
         # Reshape for CNN
@@ -176,115 +207,46 @@ class CNNConstellationLayer(tf.keras.layers.Layer):
         x = self.residual_block(x, training=training)
         x = self.dropout3(x, training=training)
         
-        
-       
         x = self.gap(x)
         
-        # Separate real and imaginary processing (CRITICAL FIX - keep batch dimension)
-        real_part = self.dense_real(x)  # [batch_size, 2**num_bits]
-        imag_part = self.dense_imag(x)  # [batch_size, 2**num_bits]
+        # Separate real and imaginary processing
+        real_part = self.dense_real(x)
+        imag_part = self.dense_imag(x)
         
-        # Apply scale and bias
-        real_part = real_part * self.scale + self.bias
-        imag_part = imag_part * self.scale + self.bias
+        # Apply scale and bias using real-valued parameters
+        real_part = real_part * self.scale_real + self.bias_real
+        imag_part = imag_part * self.scale_imag + self.bias_imag
         
-        # Combine to complex numbers (KEEP BATCH DIMENSION)
-        constellation = tf.complex(real_part, imag_part)  # [batch_size, 2**num_bits]
+        # Combine to complex numbers
+        constellation_updates = tf.complex(real_part, imag_part)
         
-        # Power normalization (applied per batch element)
-        avg_power = tf.reduce_mean(tf.square(tf.abs(constellation)), axis=1, keepdims=True)
-        constellation = constellation / tf.sqrt(avg_power) * self.power_constraint
+        # Power normalization
+        avg_power = tf.reduce_mean(tf.square(tf.abs(constellation_updates)), axis=1, keepdims=True)
+        constellation_updates = constellation_updates / tf.sqrt(tf.maximum(avg_power, 1e-8)) * self.power_constraint
         
-        # For compatibility with existing code, return average over batch
-        # But this should be changed to return the full batch in your training
-        constellation_avg = tf.reduce_mean(constellation, axis=0)
+        # FIXED: Update trainable constellation points during training
+        if training:
+            update = tf.reduce_mean(constellation_updates, axis=0)
+            update_real = tf.math.real(update)
+            update_imag = tf.math.imag(update)
+            
+            # Use exponential moving average for stability
+            self.constellation_real.assign(0.99 * self.constellation_real + 0.01 * update_real)
+            self.constellation_imag.assign(0.99 * self.constellation_imag + 0.01 * update_imag)
         
-        return constellation_avg
+        return constellation_points
     
     @property
     def points(self):
         """Return the current constellation points."""
-        if not hasattr(self, 'dense1'):
-            return tf.constant(self.initial_points, dtype=tf.complex64)
-            
-        try:
-            dummy_input = tf.ones([1, self.num_bits_per_symbol], dtype=tf.float32)
-            return self.call(dummy_input, training=False)
-        except Exception as e:
-            print(f"Warning: Could not generate constellation points: {e}")
-            return tf.constant(self.initial_points, dtype=tf.complex64)
-
-    
-    def call(self, inputs):
-        """Forward pass of the CNN constellation layer.
-        
-        Args:
-            inputs: Tensor of shape [batch_size, num_bits_per_symbol] containing input bits
-            
-        Returns:
-            Complex64 tensor of shape [2**num_bits_per_symbol] containing constellation points
-        """
-        # If no input (during initialization), return the initial QAM points
-        if inputs is None:
-            return tf.constant(self.initial_points, dtype=tf.complex64)
-            
-        # Process through the network
-        batch_size = tf.shape(inputs)[0]
-        
-        # Initial dense layer
-        x = self.dense1(inputs)
-        
-        # Reshape for CNN
-        x = self.reshape(x)
-        
-        # Process through CNN
-        x = self.conv1(x)
-        x = self.conv2(x)
-        
-        # Final projection
-        x = self.flatten(x)
-        x = self.dense2(x)
-        
-        # Reshape to [batch_size, 2, 2**num_bits_per_symbol]
-        x = tf.reshape(x, [batch_size, 2, -1])
-        
-        # Separate real and imaginary parts
-        real_part = x[:, 0, :]
-        imag_part = x[:, 1, :]
-        
-        # Average over the batch first
-        real_avg = tf.reduce_mean(real_part, axis=0)
-        imag_avg = tf.reduce_mean(imag_part, axis=0)
-        
-        # Combine to complex numbers after averaging
-        constellation = tf.complex(real_avg, imag_avg)
-        
-        # Apply learned scale and bias to the averaged constellation
-        scale_cplx = tf.cast(self.scale, tf.complex64)
-        bias_cplx = tf.cast(self.bias, tf.complex64)
-        return scale_cplx * constellation + bias_cplx
-    
-    @property
-    def points(self):
-        """Return the current constellation points."""
-        # Return the initial points if the model hasn't been built yet
-        if not hasattr(self, 'dense1'):
-            return tf.constant(self.initial_points, dtype=tf.complex64)
-            
-        # For evaluation, use a dummy input to get the current constellation
-        try:
-            dummy_input = tf.ones([1, self.num_bits_per_symbol], dtype=tf.float32)
-            return self.call(dummy_input)
-        except Exception as e:
-            print(f"Warning: Could not generate constellation points: {e}")
-            return tf.constant(self.initial_points, dtype=tf.complex64)
+        return tf.complex(self.constellation_real, self.constellation_imag)
 
 class MIMO_Fixed(tf.keras.Model):
     """Fixed version of the MIMO model using LMMSE equalizer."""
-    
+
     def __init__(self, config=None, training=False):
         super().__init__()
-        self.training = training
+        self.training_mode = training
         
         self.num_bits_per_symbol = config['num_bits_per_symbol']    
         self.num_transmitter_antennas = config['num_transmitter_antennas']
@@ -297,11 +259,10 @@ class MIMO_Fixed(tf.keras.Model):
         self.code_rate = self.information_bits / self.codeword_length_bits
         self.rl_perturbation_variance = 0.01
         
-
         # Components
         self.binary_source = BinarySource()
         
-        if not self.training:
+        if not self.training_mode:
             self.encoder = LDPC5GEncoder(n=self.codeword_length_bits, k=self.information_bits)
             self.decoder = LDPC5GDecoder(self.encoder, hard_out=True)
         
@@ -312,30 +273,28 @@ class MIMO_Fixed(tf.keras.Model):
         self.constellation_layer = CNNConstellationLayer(
             num_bits_per_symbol=self.num_bits_per_symbol,
             initial_points=qam_points,
-            filters=64,  # Number of filters in the CNN
-            kernel_size=3,  # Kernel size for the CNN
+            filters=64,
+            kernel_size=3,
             name='cnn_constellation'
         )
         
-        # Create the constellation with initial points
-        # We'll update the points after the first forward pass
+        # FIXED: Build the layer immediately
+        self.constellation_layer.build(input_shape=(None, self.num_bits_per_symbol))
+        
+        # Create constellation with trainable points
         self.constellation = Constellation(
             "custom", 
             self.num_bits_per_symbol,
-            points=qam_points,  # Start with standard QAM points
+            points=self.constellation_layer.points,
             normalize=True, 
             center=True, 
-            trainable=False  # Points are learned by the CNN, not directly
+            trainable=False
         )
-        
-        # Flag to track if we've done the first forward pass
-        self._first_forward_done = False
         
         self.mapper = Mapper(constellation=self.constellation)
         self.demapper = Demapper("app", constellation=self.constellation)
 
-        
-        r_tx = exp_corr_mat(self.tx_corr, self.num_transmitter_antennas)  # Increased from 0.7
+        r_tx = exp_corr_mat(self.tx_corr, self.num_transmitter_antennas)
         r_rx = exp_corr_mat(self.rx_corr, self.num_receiver_antennas)  
         self.spatial_corr = KroneckerModel(r_tx, r_rx)
         
@@ -348,31 +307,24 @@ class MIMO_Fixed(tf.keras.Model):
         )
         
     def call(self, batch_size, ebno_db, perturbation_variance=tf.constant(0.0)):
+        # Always use current constellation points
+        current_points = self.constellation_layer.points
+        self.constellation.points = current_points
+
         # Step 1: Generate/encode bits
-        if self.training:
+        if self.training_mode:
             encoded_bits = self.binary_source([batch_size, self.codeword_length_bits])
             encoded_bits = tf.reshape(encoded_bits, [batch_size, self.num_transmitter_antennas, -1])
-            
-            # For training, we'll use the current constellation points
-            if not self._first_forward_done:
-                # On first forward pass, update the constellation points
-                current_points = self.constellation_layer.points
-                self.constellation.points = current_points
-                self._first_forward_done = True
         else:
             # Generate information bits for the entire batch
             input_bits = self.binary_source([batch_size, self.information_bits])
             # Encode them
-            encoded_bits = self.encoder(input_bits)  # [batch_size, codeword_length_bits]
+            encoded_bits = self.encoder(input_bits)
             # Reshape to distribute across antennas
             symbols_per_antenna = self.codeword_length_bits // self.num_transmitter_antennas
             encoded_bits = tf.reshape(encoded_bits, [batch_size, self.num_transmitter_antennas, symbols_per_antenna])
             # Also reshape input_bits for return
             input_bits = tf.reshape(input_bits, [batch_size, self.num_transmitter_antennas, self.information_bits // self.num_transmitter_antennas])
-            
-            # For evaluation, always use the current constellation points
-            current_points = self.constellation_layer.points
-            self.constellation.points = current_points
 
         # Step 3: Mapping
         radio_waves = self.mapper(encoded_bits)
@@ -384,50 +336,39 @@ class MIMO_Fixed(tf.keras.Model):
         epsilon = tf.complex(epsilon_r, epsilon_i)
         radio_perturbed = radio_waves + epsilon
         
-        # CRITICAL FIX: Proper reshaping for channel
-        # The channel expects [batch*symbols, num_tx] format
+        # Reshape for channel
         batch_size_tensor = tf.shape(radio_perturbed)[0]
         num_symbols = tf.shape(radio_perturbed)[2]
         
-        # Reshape from [batch, num_tx, num_symbols] to [batch*num_symbols, num_tx]
-        radio_perturbed = tf.transpose(radio_perturbed, [0, 2, 1])  # [batch, num_symbols, num_tx]
-        radio_perturbed = tf.reshape(radio_perturbed, [-1, self.num_transmitter_antennas])  # [batch*num_symbols, num_tx]
+        radio_perturbed = tf.transpose(radio_perturbed, [0, 2, 1])
+        radio_perturbed = tf.reshape(radio_perturbed, [-1, self.num_transmitter_antennas])
 
         # Step 5: Channel transmission
         noise_level = ebnodb2no(ebno_db, self.num_bits_per_symbol, self.code_rate)
-        # Use a single noise level value for the entire batch
         noise_level_scalar = tf.reduce_mean(noise_level)
         
         received_signal, channel_response = self.channel(radio_perturbed, noise_level_scalar)
-        received_signal = tf.stop_gradient(received_signal)
 
-        # Step 6: LMMSE Equalization with proper noise covariance
-        # Create proper noise covariance matrix - FIX THE DTYPE ISSUE
+        # Step 6: LMMSE Equalization
         batch_size_channel = tf.shape(received_signal)[0]
         
-        # CRITICAL FIX: Cast noise_level to complex64 BEFORE creating the matrix
         noise_level_complex = tf.cast(noise_level_scalar, tf.complex64)
         noise_covariance_matrix = noise_level_complex * tf.eye(self.num_receiver_antennas, dtype=tf.complex64)
         noise_covariance_matrix = tf.expand_dims(noise_covariance_matrix, axis=0)
         noise_covariance_matrix = tf.tile(noise_covariance_matrix, [batch_size_channel, 1, 1])
         
         # Apply LMMSE equalization
-        # LMMSE equalizer returns (x_hat, no_eff) where x_hat is the equalized signal
         cleaned_signal_flat, _ = lmmse_equalizer(received_signal, channel_response, noise_covariance_matrix)
         
-        # Step 7: Reshape back to original format
-        # [batch*num_symbols, num_tx] -> [batch, num_tx, num_symbols]
-        # Note: cleaned_signal_flat is real-valued output from LMMSE equalizer
+        # Reshape back
         cleaned_signal = tf.reshape(cleaned_signal_flat, [batch_size_tensor, num_symbols, self.num_transmitter_antennas])
-        cleaned_signal = tf.transpose(cleaned_signal, [0, 2, 1])  # [batch, num_tx, num_symbols]
-        
-        # Convert to complex for demapper (LMMSE output is real)
+        cleaned_signal = tf.transpose(cleaned_signal, [0, 2, 1])
         cleaned_signal = tf.cast(cleaned_signal, tf.complex64)
 
         # Step 8: Demapping
         log_likelihood_ratio = self.demapper(cleaned_signal, noise_level_scalar)
 
-        if self.training:
+        if self.training_mode:
             # Training mode - return losses
             encoded_bits_flat = tf.reshape(encoded_bits, [batch_size, -1])
             log_likelihood_ratio_flat = tf.reshape(log_likelihood_ratio, [batch_size, -1])
@@ -442,24 +383,23 @@ class MIMO_Fixed(tf.keras.Model):
 
             # Calculate transmitter loss
             binary_cross_entropy = tf.stop_gradient(binary_cross_entropy)
-            radio_perturbed = tf.stop_gradient(radio_perturbed)
+            
             # Reshape radio_waves to match radio_perturbed format
-            radio_waves_transposed = tf.transpose(radio_waves, [0, 2, 1])  # [batch, num_symbols, num_tx]
-            radio_waves_reshaped = tf.reshape(radio_waves_transposed, [-1, self.num_transmitter_antennas])  # [batch*num_symbols, num_tx]
+            radio_waves_transposed = tf.transpose(radio_waves, [0, 2, 1])
+            radio_waves_reshaped = tf.reshape(radio_waves_transposed, [-1, self.num_transmitter_antennas])
             perturbation = radio_perturbed - radio_waves_reshaped
 
-            transmitter_loss = tf.square(tf.math.real(perturbation)) + tf.square(tf.math.imag(perturbation))
-            transmitter_loss = - binary_cross_entropy * transmitter_loss / self.rl_perturbation_variance
+            # FIXED: Properly handle complex perturbation loss
+            perturbation_power = tf.square(tf.math.real(perturbation)) + tf.square(tf.math.imag(perturbation))
+            transmitter_loss = - binary_cross_entropy * perturbation_power / self.rl_perturbation_variance
             transmitter_loss = tf.reduce_mean(transmitter_loss)
 
             return transmitter_loss, receiver_loss
         else:
             # Evaluation mode - decode and return bits
-            # Reshape LLR to match codeword structure: [batch_size, codeword_length_bits]
             log_likelihood_ratio_flat = tf.reshape(log_likelihood_ratio, [batch_size, self.codeword_length_bits])
-            recovered_bits = self.decoder(log_likelihood_ratio_flat)  # [batch_size, information_bits]
+            recovered_bits = self.decoder(log_likelihood_ratio_flat)
             
-            # Reshape to match input_bits structure
             recovered_bits_reshaped = tf.reshape(
                 recovered_bits, 
                 [batch_size, self.num_transmitter_antennas, self.information_bits // self.num_transmitter_antennas]
@@ -472,38 +412,41 @@ class Training():
         self.model = model
         self.num_iterations = num_iterations
         self.batch_size = batch_size
-        self.ebno_db_min = config['lower_bound']   # Starting lower bound; curriculum increases this over time
-        self.ebno_db_max = config['upper_bound']   # Ending upper bound; curriculum ramps towards this
-        # Learning-rate schedule for 64-QAM stability
-        self.initial_lr = 1e-1  
+        self.ebno_db_min = config['lower_bound']
+        self.ebno_db_max = config['upper_bound']
+        
+        # Learning-rate schedule for stability
+        self.initial_lr = 1e-2  # Reduced initial learning rate
         self.lr_schedule = tf.keras.optimizers.schedules.PolynomialDecay(
             initial_learning_rate=self.initial_lr,
             decay_steps=num_iterations,
-            end_learning_rate=1e-3,
+            end_learning_rate=1e-4,
             power=0.9
         )
         self.optimizer = tf.keras.optimizers.legacy.Adam(learning_rate=self.lr_schedule)
         self.global_step = tf.Variable(0, dtype=tf.int64, trainable=False)
 
-    #@tf.function
+    @tf.function
     def train_step(self, ebno_db, perturbation_variance):
         with tf.GradientTape() as tape:
-            transmitter_loss, receiver_loss = self.model(self.batch_size, ebno_db, perturbation_variance)
-            # Combine losses for a single gradient update
-            # You can weight them if one is more important than the other
+            transmitter_loss, receiver_loss = self.model(self.batch_size, ebno_db, perturbation_variance, training=True)
             total_loss = receiver_loss + transmitter_loss
         
-        # Apply gradients to the trainable variables (constellation points)
+        # Apply gradients to the trainable variables
         gradients = tape.gradient(total_loss, self.model.trainable_variables)
-        # Compute gradient norm for logging
+        
+        # FIXED: Compute gradient norm properly
         grad_sq_sum = tf.constant(0.0, dtype=tf.float32)
         for g in gradients:
             if g is not None:
-                grad_sq_sum += tf.reduce_sum(tf.square(tf.cast(g, tf.float32)))
+                # All gradients should be real now
+                grad_sq_sum += tf.reduce_sum(tf.square(g))
         grad_norm = tf.sqrt(tf.maximum(grad_sq_sum, 1e-12))
 
-        # Optional mild clipping for stability
-        clipped_grads = [tf.clip_by_norm(g, 2.0) if g is not None else g for g in gradients]
+        # Clip gradients for stability
+        clipped_grads = [tf.clip_by_norm(g, 1.0) if g is not None else g for g in gradients]
+        
+        # Apply gradients
         self.optimizer.apply_gradients(zip(clipped_grads, self.model.trainable_variables))
         
         # Advance global step
@@ -515,24 +458,23 @@ class Training():
         for i in range(self.num_iterations):
             # Curriculum: gradually increase SNR range during training
             progress = i / float(self.num_iterations)
-            cur_min = self.ebno_db_min + 2.0 * progress            # 0.0  -> 2.0 dB
-            cur_max = 6.0 + 4.0 * progress                         # 6.0  -> 10.0 dB
+            cur_min = self.ebno_db_min + 2.0 * progress
+            cur_max = 6.0 + 4.0 * progress
             ebno_db = tf.random.uniform([self.batch_size], cur_min, cur_max)
             
-            # Anneal perturbation variance over time (start higher, end lower)
-            pv = 0.02 * (1.0 - 0.8 * progress) + 0.005            # ~0.021 -> ~0.009
+            # Anneal perturbation variance over time
+            pv = 0.02 * (1.0 - 0.8 * progress) + 0.005
             perturbation_variance = tf.constant(pv, dtype=tf.float32)
             
-            # Perform a single, unified training step
+            # Perform training step
             bce, rl_loss, grad_norm = self.train_step(ebno_db, perturbation_variance)
             
             if i % 20 == 0:
-                # Report current LR from schedule
+                # Report progress
                 current_lr = self.lr_schedule(self.global_step)
                 print(f'Iteration: {i:5d}/{self.num_iterations} | BCE: {bce.numpy():.4f} | RL: {rl_loss.numpy():.4f} | '
                       f'Grad||: {grad_norm.numpy():.3f} | LR: {current_lr.numpy():.5f} | '
                       f'Eb/No∈[{cur_min:.2f},{cur_max:.2f}] dB | PV: {pv:.4f}')
-        
 
 def create_mc_function(model):
     """Create a Monte Carlo function for sim_ber."""
@@ -551,10 +493,8 @@ if __name__ == "__main__":
         'BLER' : None
     }
     
-    
-
     # List of configurations to test
-    configs = ['16qam.yaml','64qam.yaml','256qam.yaml']
+    configs = ['64qam.yaml']
     for configuration in configs:
 
         config = None
@@ -564,17 +504,14 @@ if __name__ == "__main__":
         MODEL_DIR = config['model_dir']
         model_train = MIMO_Fixed(config=config,training=True)
 
-        trainer = Training(model_train, num_iterations=10000, batch_size=128, config=config)  # More iterations for 64-QAM
+        trainer = Training(model_train, num_iterations=7000, batch_size=256, config=config)
         trainer.run_training()
         
         model_train.save_weights(MODEL_DIR)
 
-
         model_test = MIMO_Fixed(config=config, training=False)
-
         model_test.load_weights(MODEL_DIR)
         
-
         mc_fun = create_mc_function(model_test)
         
         lower_bound = config['lower_bound']
@@ -601,4 +538,3 @@ if __name__ == "__main__":
         results['BLER'] = bler.numpy().tolist()
         with open(f'{RESULTS_DIR}{name}_npa_results.yaml','w') as myfile:
             yaml.dump(results, myfile)
-
