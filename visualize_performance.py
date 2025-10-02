@@ -11,7 +11,7 @@ RESULTS_DIR = os.environ.get('RESULTS_DIR')
 
 # --- Load results ---
 models = {}
-for model in ["npa", "mimo", "baseline"]:
+for model in ["npa", "mimo", "baseline","mlp_student"]:
     file_path = os.path.join(RESULTS_DIR, f"64qam_{model}_results.yaml")
     with open(file_path, "r") as f:
         models[model] = yaml.safe_load(f)
@@ -29,7 +29,7 @@ plt.ylabel("BER")
 plt.grid(True, which="both")
 plt.legend()
 plt.tight_layout()
-plt.savefig('visuals/ber_results.png')
+#plt.savefig('visuals/ber_results.png')
 plt.show()
 
 # --- Plot 2: BLER comparison ---
@@ -43,7 +43,7 @@ plt.ylabel("BLER")
 plt.grid(True, which="both")
 plt.legend()
 plt.tight_layout()
-plt.savefig('visuals/bler_results.png')
+#plt.savefig('visuals/bler_results.png')
 plt.show()
 
 # --- Plot 5: Heatmap (BER values) ---
@@ -64,7 +64,7 @@ plt.title("Heatmap of BER across Models and SNR")
 plt.xlabel("Eb/N0 (dB)")
 plt.ylabel("Model")
 plt.tight_layout()
-plt.savefig('visuals/heatmap_results.png')
+#plt.savefig('visuals/heatmap_results.png')
 
 plt.show()
 
@@ -80,7 +80,7 @@ plt.xlabel("Eb/N0 (dB)")
 plt.ylabel("BER Improvement Factor")
 plt.legend()
 plt.grid(True)
-plt.savefig('visuals/relative_improvement_results.png')
+#plt.savefig('visuals/relative_improvement_results.png')
 
 plt.show()
 
@@ -98,7 +98,7 @@ plt.ylabel("Throughput (bits/symbol)")
 plt.grid(True)
 plt.legend()
 plt.tight_layout()
-plt.savefig('visuals/throughput_results.png')
+#plt.savefig('visuals/throughput_results.png')
 plt.show()
 
 

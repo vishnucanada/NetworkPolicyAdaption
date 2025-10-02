@@ -164,17 +164,21 @@ class MIMO_Fixed(tf.keras.Model):
         noise_covariance_matrix = tf.expand_dims(noise_covariance_matrix, axis=0)
         noise_covariance_matrix = tf.tile(noise_covariance_matrix, [batch_size_channel, 1, 1])
         
+        # Ensure all inputs to LMMSE are complex64
+        received_signal = tf.cast(received_signal, tf.complex64)
+        channel_response = tf.cast(channel_response, tf.complex64)
+        
         # Apply LMMSE equalization
         # LMMSE equalizer returns (x_hat, no_eff) where x_hat is the equalized signal
         cleaned_signal_flat, _ = lmmse_equalizer(received_signal, channel_response, noise_covariance_matrix)
         
         # Step 7: Reshape back to original format
         # [batch*num_symbols, num_tx] -> [batch, num_tx, num_symbols]
-        # Note: cleaned_signal_flat is real-valued output from LMMSE equalizer
+        # Note: cleaned_signal_flat is complex64 output from LMMSE equalizer
         cleaned_signal = tf.reshape(cleaned_signal_flat, [batch_size_tensor, num_symbols, self.num_transmitter_antennas])
         cleaned_signal = tf.transpose(cleaned_signal, [0, 2, 1])  # [batch, num_tx, num_symbols]
         
-        # Convert to complex for demapper (LMMSE output is real)
+        # Ensure output is complex64 for demapper
         cleaned_signal = tf.cast(cleaned_signal, tf.complex64)
 
         # Step 8: Demapping
