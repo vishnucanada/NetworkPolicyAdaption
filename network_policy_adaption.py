@@ -405,7 +405,7 @@ class MIMO_Fixed(tf.keras.Model):
                 [batch_size, self.num_transmitter_antennas, self.information_bits // self.num_transmitter_antennas]
             )
 
-            return input_bits, recovered_bits_reshaped
+            return input_bits, recovered_bits_reshaped, log_likelihood_ratio_flat
 
 class Training():
     def __init__(self, model, num_iterations=1000, batch_size=128, config=None):
@@ -481,8 +481,8 @@ def create_mc_function(model):
     @tf.function
     def mc_fun(batch_size, ebno_db):
         # In evaluation, perturbation is zero
-        input_bits, recovered_bits = model(batch_size, ebno_db, perturbation_variance=tf.constant(0.0))
-        return input_bits, recovered_bits
+        input_bits, recovered_bits, llr = model(batch_size, ebno_db, perturbation_variance=tf.constant(0.0))
+        return input_bits, recovered_bits, llr
     return mc_fun
 
 if __name__ == "__main__":
@@ -513,14 +513,25 @@ if __name__ == "__main__":
         model_test.load_weights(MODEL_DIR)
         
         mc_fun = create_mc_function(model_test)
-        
-        lower_bound = config['lower_bound']
-        upper_bound = config['upper_bound']
-        ebno_dbs = np.arange(lower_bound, upper_bound, 0.25)
 
         batch_size = 256
         num_target_block_errors = 1000 
         max_mc_iter = 1000
+
+        ebno_db = np.arange(0.0,14.0)
+
+        input_bits, recovered_bits, llrs = mc_fun(batch_size, ebno_db)
+
+        # Save soft labels for student
+        np.save(os.path.join(RESULTS_DIR, "teacher_input_bits.npy"), input_bits.numpy())
+        np.save(os.path.join(RESULTS_DIR, "teacher_llrs.npy"), llrs.numpy())
+        print("DONE SAVING LOGITS")
+        '''
+        lower_bound = config['lower_bound']
+        upper_bound = config['upper_bound']
+        ebno_dbs = np.arange(lower_bound, upper_bound, 0.25)
+
+        
 
         # Run the simulation
         ber, bler = sim_ber(
@@ -538,3 +549,4 @@ if __name__ == "__main__":
         results['BLER'] = bler.numpy().tolist()
         with open(f'{RESULTS_DIR}{name}_npa_results.yaml','w') as myfile:
             yaml.dump(results, myfile)
+        '''

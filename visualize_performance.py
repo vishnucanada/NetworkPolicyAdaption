@@ -11,7 +11,7 @@ RESULTS_DIR = os.environ.get('RESULTS_DIR')
 
 # --- Load results ---
 models = {}
-for model in ["npa", "mimo", "baseline","mlp_student"]:
+for model in ["npa", "mimo", "baseline","mlp_distillation"]:
     file_path = os.path.join(RESULTS_DIR, f"64qam_{model}_results.yaml")
     with open(file_path, "r") as f:
         models[model] = yaml.safe_load(f)
