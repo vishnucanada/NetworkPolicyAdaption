@@ -1,0 +1,684 @@
+all_trials:
+- cnn_teacher:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - &id001 !!python/name:numpy.ndarray ''
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - &id002 !!python/object/apply:numpy.dtype
+        args:
+        - f4
+        - false
+        - true
+        state: !!python/tuple
+        - 3
+        - <
+        - null
+        - null
+        - null
+        - -1
+        - -1
+        - 0
+      - false
+      - !!binary |
+        ZhYqPt49oT0REVY7RbNFNgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwCgYT+rKrA99P3UOAAAAAA=
+  mlp_baseline:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        zewtPiIylz0IH0A7ggdzNgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwCgVz+ji8Q9MQgsOQAAAAA=
+  mlp_distilled:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        miksPhGBqT1hC0E7Gy9dNgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwDAYD9V1ag9ZDtfOQAAAAA=
+- cnn_teacher:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        ZrYsPkSEoT188Hk7waikNgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwCgYT9ddME9pptEOQAAAAA=
+  mlp_baseline:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        3l0mPqsqoD1PG447coqONgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwDAZT/NzNE9BoEVOQAAAAA=
+  mlp_distilled:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        7x4oPrz7rD3pkzw7dUxwNgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwDgZj9V1bg9rkfhOAAAAAA=
+- cnn_teacher:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        qwotPjPzoz0AAGA7QRaPNgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwCAaj/posU9AACAOQAAAAA=
+  mlp_baseline:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        ZgYsPhFRqT2kXl87r7kQNwAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwAgbT8XXbg9I9t5OQAAAAA=
+  mlp_distilled:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        InInPt7Nqz3wwVs7m5zHNgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwBgaz8vur49c2iROQAAAAA=
+- cnn_teacher:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        q6oqPkRUqD2Pwok7yJi7NgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwBgZj8AAN09I9t5OQAAAAA=
+  mlp_baseline:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        zTwtPmY2pj0XbEQ7fM2FNgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwDAZj8AgK89xSAwOQAAAAA=
+  mlp_distilled:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        vJspPjNDqD20nHM7RkqgNgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwCgYD9GF8M9PQpXOQAAAAA=
+- cnn_teacher:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        ZjYqPpo5nj0u2Ek70baHNgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwBAYz9VVa89F9lOOQAAAAA=
+  mlp_baseline:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        q8osPgDgqT0s+YA7VcGoNmXPCzI=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwAAbD+amco9308NOW8SAzY=
+  mlp_distilled:
+    ber: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        ieglPs3skT3NzD47ov6NNgAAAAA=
+    bler: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        AACAPwDgWj8AAK89EoNAOQAAAAA=
+config:
+  lower_bound: 0.0
+  model_dir: /tmp/model_64qam
+  modulation_order: 64
+  num_bits_per_symbol: 6
+  num_receiver_antennas: 24
+  num_symbols: 80
+  num_transmitter_antennas: 8
+  rx_corr: 0.9
+  tx_corr: 0.8
+  upper_bound: 12.0
+ebno_dbs:
+- 4.0
+- 5.0
+- 6.0
+- 7.0
+- 8.0
+n_trials: 5
+statistics:
+  cnn_teacher:
+    ber_all:
+    - - 0.16610106825828552
+      - 0.07873128354549408
+      - 0.0032663980964571238
+      - 2.9459636152751045e-06
+      - 0.0
+    - - 0.16866454482078552
+      - 0.07886555790901184
+      - 0.003813772462308407
+      - 4.907226411887677e-06
+      - 0.0
+    - - 0.1689860075712204
+      - 0.08005370944738388
+      - 0.00341796875
+      - 4.26432279709843e-06
+      - 0.0
+    - - 0.1666666716337204
+      - 0.08219197392463684
+      - 0.004204101394861937
+      - 5.590820364886895e-06
+      - 0.0
+    - - 0.16622313857078552
+      - 0.07725830376148224
+      - 0.0030799019150435925
+      - 4.044596153107705e-06
+      - 0.0
+    ber_mean: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        G1grPgqnoj34Emk7P/uRNgAAAAA=
+    ber_std: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        paSiOmCx1zq2z9M52L5tNQAAAAA=
+  mlp_baseline:
+    ber_all:
+    - - 0.16984863579273224
+      - 0.07382608950138092
+      - 0.0029315371066331863
+      - 3.6214191823091824e-06
+      - 0.0
+    - - 0.16246744990348816
+      - 0.0782063826918602
+      - 0.004336751531809568
+      - 4.2480469346628524e-06
+      - 0.0
+    - - 0.16799315810203552
+      - 0.08267415314912796
+      - 0.003408350981771946
+      - 8.626301678305026e-06
+      - 0.0
+    - - 0.16917724907398224
+      - 0.08115844428539276
+      - 0.0029971653129905462
+      - 3.987630407209508e-06
+      - 0.0
+    - - 0.1687418669462204
+      - 0.08294677734375
+      - 0.003935953602194786
+      - 5.029296971770236e-06
+      - 8.138020923809108e-09
+    ber_mean: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        TqsrPnNaoz2L0GY7ejarNjuy3zA=
+    ber_std: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        XTguO5OlXzu6Pg46+3n0NTuyXzE=
+  mlp_distilled:
+    ber_all:
+    - - 0.16812744736671448
+      - 0.08276570588350296
+      - 0.0029456245247274637
+      - 3.295898522992502e-06
+      - 0.0
+    - - 0.16418050229549408
+      - 0.08446452021598816
+      - 0.0028774684760719538
+      - 3.580729071472888e-06
+      - 0.0
+    - - 0.16352131962776184
+      - 0.08388875424861908
+      - 0.0033532343804836273
+      - 5.948893431195756e-06
+      - 0.0
+    - - 0.16563314199447632
+      - 0.08215942233800888
+      - 0.0037172259762883186
+      - 4.777018148161005e-06
+      - 0.0
+    - - 0.16201986372470856
+      - 0.07125244289636612
+      - 0.0029113769996911287
+      - 4.231770617479924e-06
+      - 0.0
+    ber_mean: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        MKYoPiKypT2LKE87DoeSNgAAAAA=
+    ber_std: !!python/object/apply:numpy.core.multiarray._reconstruct
+      args:
+      - *id001
+      - !!python/tuple
+        - 0
+      - !!binary |
+        Yg==
+      state: !!python/tuple
+      - 1
+      - !!python/tuple
+        - 5
+      - *id002
+      - false
+      - !!binary |
+        6MUHOwpioDtlkas56lx9NQAAAAA=
+  significance:
+    alpha: 0.05
+    ebno_dbs:
+    - 4.0
+    - 5.0
+    - 6.0
+    - 7.0
+    - 8.0
+    p_values:
+    - 0.0529224002267581
+    - 0.618342127581739
+    - 0.20379507138640024
+    - 0.12962620286636875
+    - 1.0
+    significant_points: []

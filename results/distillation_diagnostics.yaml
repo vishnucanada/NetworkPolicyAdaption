@@ -1,0 +1,17 @@
+cnn_ber: 0.0035352918785065413
+constellation_difference: 0.07747019827365875
+distillation_error: 0.010667448863387108
+improvement_percent: -33.7490975856781
+issues_found:
+- CNN and MLP perform similarly - no advantage to transfer
+- CNN and MLP learn similar constellations
+- Distillation doesn't accurately copy teacher
+- Distillation provides minimal benefit
+mlp_baseline_ber: 0.0033927408512681723
+mlp_distilled_ber: 0.004537760280072689
+mlp_frozen_cnn_const_ber: 0.0030052547808736563
+recommendations:
+- Train with different hyperparameters to create CNN advantage
+- Use different initialization or training procedures
+- Improve distillation loss function or training
+- Distill intermediate layers, not just constellation

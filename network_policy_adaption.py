@@ -22,8 +22,8 @@ load_dotenv()
 CONFIG_PATH = os.environ.get('CONFIG_DIR')
 RESULTS_DIR = os.environ.get('RESULTS_DIR')
 
-tf.random.set_seed(42)
-np.random.seed(42)
+tf.random.set_seed(1)
+np.random.seed(1)
 
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'  # 0=INFO, 1=WARNING, 2=ERROR, 3=FATAL
 
@@ -426,7 +426,7 @@ class Training():
         self.optimizer = tf.keras.optimizers.legacy.Adam(learning_rate=self.lr_schedule)
         self.global_step = tf.Variable(0, dtype=tf.int64, trainable=False)
 
-    @tf.function
+    #@tf.function
     def train_step(self, ebno_db, perturbation_variance):
         with tf.GradientTape() as tape:
             transmitter_loss, receiver_loss = self.model(self.batch_size, ebno_db, perturbation_variance, training=True)
@@ -504,7 +504,7 @@ if __name__ == "__main__":
         MODEL_DIR = config['model_dir']
         model_train = MIMO_Fixed(config=config,training=True)
 
-        trainer = Training(model_train, num_iterations=7000, batch_size=256, config=config)
+        trainer = Training(model_train, num_iterations=1000, batch_size=64, config=config)
         trainer.run_training()
         
         model_train.save_weights(MODEL_DIR)
@@ -514,25 +514,53 @@ if __name__ == "__main__":
         
         mc_fun = create_mc_function(model_test)
 
-        batch_size = 256
-        num_target_block_errors = 1000 
+        batch_size = 32
+        num_target_block_errors = 1000
         max_mc_iter = 1000
 
-        ebno_db = np.arange(0.0,14.0)
-
-        input_bits, recovered_bits, llrs = mc_fun(batch_size, ebno_db)
-
-        # Save soft labels for student
-        np.save(os.path.join(RESULTS_DIR, "teacher_input_bits.npy"), input_bits.numpy())
-        np.save(os.path.join(RESULTS_DIR, "teacher_llrs.npy"), llrs.numpy())
-        print("DONE SAVING LOGITS")
-        '''
         lower_bound = config['lower_bound']
         upper_bound = config['upper_bound']
         ebno_dbs = np.arange(lower_bound, upper_bound, 0.25)
 
+        input_bits, recovered_bits, llrs = mc_fun(batch_size, ebno_dbs)
+
+       
+        # --- REPLACE THIS SECTION IN YOUR PARENT CODE ---
+        # Remove:
+        # input_bits, recovered_bits, llrs = mc_fun(batch_size, ebno_dbs)
+        # np.save(...)
+
+        # --- WITH THIS ---
+        all_input_bits = []
+        all_llrs = []
+
+        # Collect data across multiple Eb/No and many batches
+        ebno_dbs = np.arange(config['lower_bound'], config['upper_bound'], 0.5)  # e.g., [2.0, 2.5, ..., 6.5]
+        num_batches_per_ebno = 100  # 100 * 32 = 3200 samples per Eb/No
+        total_samples = 0
+
+        for ebno in ebno_dbs:
+            print(f"Collecting data at Eb/No = {ebno} dB...")
+            for _ in range(num_batches_per_ebno):
+                # Call mc_fun with a SCALAR ebno_db, not array!
+                inp, rec, llr = mc_fun(batch_size, tf.constant(ebno, dtype=tf.float32))
+                all_input_bits.append(inp.numpy())
+                all_llrs.append(llr.numpy())
+                total_samples += batch_size
+
+        print(f"✅ Collected {total_samples} samples across {len(ebno_dbs)} Eb/No points.")
+
+        # Concatenate and save
+        input_bits_cat = np.concatenate(all_input_bits, axis=0)  # [N, num_tx, k_per_tx]
+        llrs_cat = np.concatenate(all_llrs, axis=0)              # [N, n]
+
+        np.save(os.path.join(RESULTS_DIR, "teacher_input_bits.npy"), input_bits_cat)
+        np.save(os.path.join(RESULTS_DIR, "teacher_llrs.npy"), llrs_cat)
+        print(f"Saved shapes: input_bits={input_bits_cat.shape}, llrs={llrs_cat.shape}")
+         # Save soft labels for student
         
 
+        """
         # Run the simulation
         ber, bler = sim_ber(
             mc_fun,
@@ -549,4 +577,4 @@ if __name__ == "__main__":
         results['BLER'] = bler.numpy().tolist()
         with open(f'{RESULTS_DIR}{name}_npa_results.yaml','w') as myfile:
             yaml.dump(results, myfile)
-        '''
+        """

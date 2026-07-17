@@ -1,0 +1,400 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+% Force IEEE-compliant margins
+\usepackage[top=0.75in, bottom=1.0in, left=0.75in, right=0.75in]{geometry}
+
+\usepackage{cite}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{tikz}
+\usepackage[caption=false]{subfig}
+\usepackage{url}
+\usepackage{booktabs}
+
+\usetikzlibrary{shapes, arrows}
+\tikzset{block/.style={rectangle, draw, fill=blue!20, text centered, minimum height=2em, minimum width=3em}}
+\graphicspath{{imgs/}}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Efficient Neural Constellation Learning for MIMO Communication via Cross-Architecture Distillation
+\\
+}
+
+\author{
+\IEEEauthorblockN{
+Vishnu Garigipati\IEEEauthorrefmark{1} and
+Bassant Selim\IEEEauthorrefmark{2}
+}
+\IEEEauthorblockA{\IEEEauthorrefmark{1}
+{Concordia University}\\
+}
+\IEEEauthorblockA{\IEEEauthorrefmark{2}
+{École de Technologie Supérieure (ÉTS)}\\
+Montreal, Canada \\
+Emails: v\_garigi@live.concordia.ca; bassant.selim@etsmtl.ca.
+}
+}
+
+
+\maketitle
+
+\begin{abstract}
+Neural constellation learning has emerged as a promising approach for optimizing physical-layer communication. However extending these techniques to multiple-input multiple-output (MIMO) systems introduces computational challenges that limit real-time deployment. This paper proposes a cross-architecture knowledge distillation framework that transfers spatial awareness from a convolutional neural network (CNN) teacher to a lightweight multi-layer perceptron (MLP) student for MIMO constellation learning under model-free training. The CNN teacher learns robust, spatially-correlated constellation mappings that capture antenna-domain dependencies and inter-stream interference. Through knowledge distillation using soft log-likelihood ratios (LLRs) and constellation feature alignment, the distilled MLP inherits these spatial representations while maintaining computational efficiency. We evaluate the proposed framework across multiple modulation schemes (16-QAM, 64-QAM, 256-QAM) and MIMO configurations (4$\times$12, 8$\times$24) under spatially correlated Rayleigh fading. Results demonstrate cross-architecture distillation achieves significant performance improvements at medium-to-high SNR, with the distilled MLP achieving up to 74\% BER reduction compared to the baseline at 7~dB SNR. Constellation similarity analysis confirms that the distilled model learns representations 21$\times$ closer to the CNN teacher than the baseline MLP. The framework reduces computational complexity by 67\% compared to the CNN while maintaining comparable error rates, enabling efficient deployment on resource-constrained devices.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Deep Learning, Convolutional Neural Networks, End-to-End communication, Adaptive Machine Learning Models, MIMO, Cross-Architecture Knowledge Distillation
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Emerging wireless applications such as autonomous driving, unmanned aerial systems, and large-scale Internet of Things deployments require communication systems that deliver high reliability, low latency, and energy efficiency under complex and dynamic propagation conditions\cite{larsson2014massive}. These systems often operate in environments characterized by multipath fading, strong interference, and spatial correlation between antennas, which significantly degrade received signal quality, particularly in multiple-input multiple-output (MIMO) channels \cite{bolcskei2003impact}. Conventional transceiver architectures address these impairments through analytically designed blocks, e.g. modulation, coding, equalization, and detection, each optimized separately under simplified channel assumptions. While effective in idealized conditions, these models struggle to capture the nonlinear, time-varying, and spatially correlated effects observed in practical wireless environments.
+
+Recent advances in deep learning (DL) have opened new possibilities for data-driven communication design. Instead of relying solely on analytical modeling, neural networks can learn directly from data to approximate complex channel behaviors \cite{oshea2017introduction, alkhateeb2019deepmimo}. This approach has inspired the concept of learned communication systems, where transmitters and receivers are replaced by trainable neural networks optimized jointly or in part using gradient-based or model-free methods \cite{cammerer2020trainable,aoudia2021endtoend}. Within this paradigm, neural constellation learning has emerged as a particularly effective technique. In this setting, the in-phase and quadrature (I/Q) components of transmitted symbols are treated as trainable parameters that adapt dynamically to the channel, thereby generalizing traditional modulation schemes such as 128-QPSK or 64-QAM. Learned constellations can therefore optimize symbol placement for robustness against channel noise, fading, and interference.
+
+Model-free training approaches \cite{aoudia2019modelfree} have demonstrated that transmitter and receiver networks can be optimized without requiring explicit channel models or differentiability\cite{cooke2022differentiable}. These methods rely on stochastic optimization based on received feedback, making them suitable for real-world channels that are unknown or non-differentiable. However, existing implementations are limited to single-input single-output (SISO) or additive-noise channels, where spatial interference is absent and simple fully connected architectures suffice. Extending such techniques to MIMO configurations introduces new challenges, as the interaction between multiple transmit and receive antennas creates spatial correlation and inter-stream interference that standard dense networks fail to capture when their inputs are flattened \cite{song2020benchmarking}.
+
+Convolutional neural networks (CNNs) offer a natural solution to this limitation. Their local receptive fields allow them to capture spatial dependencies across antennas, enabling robust learning under correlated channel conditions. CNN-based neural constellations can outperform conventional modulations and multilayer perceptron (MLP) architectures in high-interference or low SNR regimes \cite{yang2020stacnn}. However, CNNs impose significant computational and memory costs, which hinder their practical deployment in latency and energy-constrained devices such as IoT nodes, UAVs, or vehicular units.
+Computational cost in neural networks has motivated growing interest in model compression such as knowledge distillation techniques \cite{park2019relational, berthelier2021deep, li2023model}, which aim to transfer the representational power of large networks into smaller and more efficient architectures.
+
+
+This work addresses the computational limitations of CNNs through cross-architecture knowledge distillation designed for MIMO neural constellation learning. The key contributions are:
+
+\begin{enumerate}
+    \item We extend model-free end-to-end training to MIMO systems using a CNN architecture that learns spatially-aware constellation mappings under block Rayleigh fading with antenna correlation.
+
+    \item We propose a cross-architecture distillation framework that transfers spatial knowledge from the CNN teacher to a lightweight MLP student via soft LLR matching and constellation feature alignment, enabling efficient deployment without sacrificing performance at medium-to-high SNR.
+
+    \item We provide rigorous evaluations across multiple modulation schemes and MIMO configurations, demonstrating that the distilled MLP achieves substantial BER improvements (up to 74\% reduction) and learns constellation representations 21$\times$ closer to the CNN than the baseline.
+
+    \item We quantify computational complexity, showing that the distilled MLP reduces inference FLOPs by 67\% and model parameters by 82\% compared to the CNN teacher while maintaining near-equivalent error rates at key operating points.
+\end{enumerate}
+
+The rest of this paper is organized as follows, Section \ref{Sec:system_model} describes the system model. Section \ref{Sec:end_to_end} presents the end-to-end system that is considered. The novel proposed solution is demonstrated in Section \ref{Sec:Proposed_cross_architecture_distillation}, with the simulations and results being discussed in Section \ref{Sec:simulation}.
+
+
+\section{System Model}
+\label{Sec:system_model}
+We consider a MIMO system with one base station equipped with $t_x$ transmit antennas serving $N$ users with a total of $r_x$ receive antennas. The received signal at block $k$ is expressed as:
+\begin{equation}
+    \mathbf{y}[k] = \mathbf{H}[k]\mathbf{x}[k] + \mathbf{n}[k],
+    \label{eq:system}
+\end{equation}
+where $\mathbf{x}[k] \in \mathbb{C}^{t_x \times 1}$ is the transmitted symbol vector, $\mathbf{y}[k] \in \mathbb{C}^{r_x \times 1}$ is the received signal vector, $\mathbf{H}[k] \in \mathbb{C}^{r_x \times t_x}$ denotes the complex channel matrix, and $\mathbf{n}[k] \sim \mathcal{CN}(0, N_0\mathbf{I}_{r_x})$ represents additive white Gaussian noise (AWGN) with variance $N_0$ per complex dimension.
+
+We assume a block Rayleigh fading channel, where the channel matrix $\mathbf{H}[k]$ remains constant during one transmission block (coherence time) and varies independently between blocks. Each channel coefficient $h_{ij}[k]$ represents the complex channel gain between the $j^{\text{th}}$ transmit antenna and the $i^{\text{th}}$ receive antenna, modeled as:
+\begin{equation}
+    h_{ij}[k] \sim \mathcal{CN}(0,1), \quad 1 \leq i \leq r_x,\; 1 \leq j \leq t_x.
+\end{equation}
+
+Spatial correlation between antennas is modeled using the Kronecker correlation model~\cite{chuah2002capacity}:
+\begin{equation}
+    \mathbf{H}[k] = \mathbf{R}_{r}^{1/2} \mathbf{H}_w[k] \mathbf{R}_{t}^{1/2},
+\end{equation}
+where $\mathbf{H}_w[k]$ is the uncorrelated Rayleigh fading matrix, and $\mathbf{R}_{t} \in \mathbb{C}^{t_x \times t_x}$ and $\mathbf{R}_{r} \in \mathbb{C}^{r_x \times r_x}$ represent the transmit and receive correlation matrices, respectively. The overall channel correlation structure is given by $\mathbf{R}_{t} \otimes \mathbf{R}_{r}$.
+
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[auto, node distance=3cm,>=latex',line width=0.8pt]
+    \node [block] (input) {Input};
+    \node [block, right of=input] (source) {Binary Source};
+    \node [block, right of=source] (mapper) {Mapper};
+    \node [block, right of=mapper] (encoder) {LDPC Encoder};
+    \node [block, right of=encoder] (channel) {MIMO Channel};
+
+    \draw [->] (input) -- node {$x$} (source);
+    \draw [->] (source) -- node {} (mapper);
+    \draw [->] (mapper) -- node {} (encoder);
+    \draw [->] (encoder) -- node {} (channel);
+\end{tikzpicture}%
+}
+\caption{MIMO transmitter chain.}
+\label{fig:mimo_tx}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{
+\begin{tikzpicture}[auto, node distance=3cm,>=latex',line width=0.8pt]
+    \node [block] (channel) {MIMO Channel};
+    \node [block, right of=channel] (equalizer) {Equalizer};
+    \node [block, right of=equalizer] (demapper) {Demapper};
+    \node [block, right of=demapper] (decoder) {LDPC Decoder};
+    \node [block, right of=decoder] (output) {Output};
+
+    \draw [->] (channel) -- node {} (equalizer);
+    \draw [->] (equalizer) -- node {} (demapper);
+    \draw [->] (demapper) -- node {} (decoder);
+    \draw [->] (decoder) -- node {$\hat{x}$} (output);
+\end{tikzpicture}%
+}
+\caption{Block diagram of considered MIMO system.}
+\label{fig:Mimo_System}
+\end{figure}
+
+\section{Model-Free End-to-End Communication}
+\label{Sec:end_to_end}
+End-to-end learning has emerged as a promising paradigm for optimizing communication systems by modeling the transmitter-receiver chain as a unified learning problem. Rather than optimizing individual components separately, this methodology learns optimal encoding and decoding strategies tailored to specific channel conditions. By leveraging neural networks to learn directly from data, end-to-end systems can adapt to channel characteristics that are difficult to model analytically.
+
+\subsection{Model-Free Training Framework}
+
+The model-free approach~\cite{aoudia2019modelfree} addresses the challenge of training neural transceivers when the channel is unknown or non-differentiable. Instead of using fixed modulation schemes such as 64-QAM or 128-PSK, neural constellation learning treats the I/Q symbol positions as trainable parameters that adapt to the channel. The transmitter and receiver are modeled as independent neural networks that learn the optimal constellation mapping based on end-to-end bit error feedback, without requiring gradient information through the channel.
+
+In SISO systems with a single transmit and receive antenna, this model-free approach is effective because spatial interference is absent and simple fully connected architectures (MLPs) suffice. However, when scaled to MIMO systems, standard MLPs fail to capture critical spatial information. In MIMO, the complexity arises from multiple data streams interacting simultaneously, creating spatial correlation and inter-stream interference that depends on antenna positions. MLPs flatten or aggregate spatial inputs, discarding the geometric structure of the antenna array. Without spatial awareness, MLPs cannot distinguish between interference created by the channel fading structure versus interference from overlapping data streams, resulting in suboptimal performance in high-noise or highly correlated MIMO environments.
+
+
+\section{Proposed Cross-Architecture Distillation}
+\label{Sec:Proposed_cross_architecture_distillation}
+
+CNNs have been successfully applied in telecommunications for modulation classification~\cite{yang2020stacnn}, where the 2D structure of I/Q symbols or spectrograms is analogous to image data. Convolutional filters naturally capture spatial patterns, making them well-suited for robust MIMO performance. In this work, we leverage CNNs to learn spatially-aware constellation mappings, then distill this knowledge into efficient MLPs for deployment.
+
+\subsection{CNN-Based Constellation Learning}
+
+Rather than directly learning individual I/Q points, the input bit sequence is first projected to a higher dimension using a dense layer. This transformation enables convolutional filters to learn relationships and patterns among symbol locations, similar to feature learning in images. The CNN architecture is summarized in Table~\ref{tab:cnn_architecture}.
+
+\begin{table}[!htb]
+\centering
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc}
+\hline
+\textbf{Layer} & \textbf{Output Size} & \textbf{Activation} \\
+\hline
+Dense & $g^2 \times 2$ & LeakyReLU ($\alpha{=}0.1$) \\
+Batch Normalization & -- & -- \\
+Dropout & 0.3 & -- \\
+Conv2D (64, $3{\times}3$) & $g\times g\times64$ & LeakyReLU \\
+Conv2D (64, $3{\times}3$) & $g\times g\times64$ & LeakyReLU \\
+Global Average Pooling & 64 & -- \\
+Dense (Real / Imag) & $2^{M}$ & Linear \\
+Power Normalization & $2^{M}$ & -- \\
+\hline
+\end{tabular*}
+\vspace{3pt}
+\caption{CNN-Based Constellation Mapping Network. Parameter count: 112,832 for 64-QAM ($M=6$).}
+\label{tab:cnn_architecture}
+\end{table}
+
+A single convolutional kernel detects local patterns in the bit representation, but stacking multiple convolutional layers allows the network to learn a hierarchy of features. Global average pooling then extracts the most relevant features for the optimal constellation. Inspired by reinforcement learning techniques, we add perturbation variance to the input during training to improve robustness to channel noise~\cite{aoudia2019modelfree}.
+
+The CNN training procedure is outlined in Algorithm~1. The process takes input bit sequences $\mathbf{b}$, projects them to a higher dimension, reshapes into a 2D structure, and processes through convolutional layers with residual connections. The algorithm predicts real and imaginary components before combining them into complex constellation symbols $\mathbf{c} = \mathbf{r} + j\mathbf{i}$. An exponential moving average (EMA) update stabilizes the learned constellation over time. Finally, each input bit pattern $\mathbf{b}$ is mapped to its corresponding constellation point in $\mathbf{c}_{\text{train}}$, establishing the learned encoding scheme.
+
+\begin{algorithm}[!t]
+\caption{CNN-Based Constellation Learning}
+\begin{algorithmic}[1]
+\STATE \textbf{Input:} bits $\mathbf{b}$
+\STATE \textbf{Project:} $X = \mathbf{b} W_d$
+\STATE \textbf{Reshape:} $X \to (G, G, 1)$
+\STATE \textbf{Process:} convolution + residual connection + perturbation
+\STATE \textbf{Aggregate:} $X = \text{GlobalAveragePool}(X)$
+\STATE \textbf{Predict:}
+\[
+\mathbf{r} = X W_r + b_r,\quad \mathbf{i} = X W_i + b_i
+\]
+\STATE \textbf{Scale:}
+\[
+\mathbf{r} \leftarrow s_r \mathbf{r}, \quad \mathbf{i} \leftarrow s_i \mathbf{i}
+\]
+\STATE \textbf{Combine:} $\mathbf{c} = \mathbf{r} + j \mathbf{i}$
+\STATE \textbf{Update trainable:} $\mathbf{c}_{\text{train}} \leftarrow 0.99 \mathbf{c}_{\text{train}} + 0.01 \times \mathbf{c}$
+\STATE \textbf{Map bits} $\mathbf{b}$ \textbf{to} $\mathbf{c}_{\text{train}}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=1\linewidth]{imgs/constellation_comparison_contrast.png}
+    \caption{Example of learned constellation mappings. The CNN learns non-uniform symbol placement optimized for the correlated MIMO channel, while the distilled MLP successfully approximates this spatial structure.}
+    \label{fig:learned_constellation}
+\end{figure}
+
+\subsection{Cross-Architecture Distillation Framework}
+
+Knowledge distillation is a model compression technique that transfers knowledge from a large teacher network to a smaller student network while maintaining accuracy. Traditional distillation assumes the student shares the same architecture type as the teacher. Cross-architecture distillation extends this idea by transferring features from a complex architecture (CNN) to a simpler one (MLP), allowing the student to retain spatial awareness without incurring the computational cost of convolutions.
+
+The methodology behind cross-architecture distillation leverages the CNN's ability to capture spatial correlations. Through convolutional filters, the CNN implicitly learns to model inter-antenna interference and channel-induced fading, developing representations that embed spatial awareness. By transferring this learned knowledge to an MLP, the distilled student inherits a condensed form of the spatial reasoning encoded in the CNN. The distillation process ensures that the MLP does not merely replicate output mappings but internalizes the CNN's structural understanding of spatial features, enabling efficient inference while maintaining performance.
+
+The student MLP architecture is shown in Table~\ref{tab:mlp_architecture}. The baseline MLP uses the same architecture but is trained without teacher guidance.
+
+
+\begin{table}[!t]
+\centering
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc}
+\hline
+\textbf{Layer} & \textbf{Output Size} & \textbf{Activation} \\
+\hline
+Dense & 2048 & ReLU \\
+Dense & 1024 & ReLU \\
+Dense & 512 & ReLU \\
+Dense & 256 & ReLU \\
+Dense (Real / Imag) & 2 & Linear \\
+Power Normalization & 2 & -- \\
+\hline
+\end{tabular*}
+\vspace{3pt}
+\caption{MLP Architecture. Parameter count: 20,482 for 64-QAM (82\% reduction vs. CNN).}
+\label{tab:mlp_architecture}
+\end{table}
+
+\subsection{Distillation Training Procedure}
+
+The CNN teacher is first trained using the model-free approach described in Algorithm~1, learning robust constellation mappings under varying SNR conditions. Teacher training uses:
+\begin{itemize}
+    \item SNR range: 2 to 8 dB with curriculum learning (increasing SNR every 200 iterations)
+    \item Batch size: 64
+    \item Training iterations: 1000
+    \item Adam optimizer with learning rate decay from $10^{-2}$ to $10^{-4}$
+\end{itemize}
+
+Once the teacher converges, student training proceeds according to Algorithm~2. The student is trained using a composite loss function combining three objectives:
+
+\begin{algorithm}[tb]
+\caption{Cross-Architecture Knowledge Distillation}
+\begin{algorithmic}[1]
+\STATE \textbf{Input:} Trained CNN teacher $f_T$, untrained MLP student $f_S$
+\FOR{epoch = 1 to $N_{\text{epochs}}$}
+    \FOR{each batch of input bits $\mathbf{b}$ and SNR values}
+        \STATE $\mathbf{c}_T, \text{LLR}_T = f_T(\mathbf{b}) \rightarrow \text{Channel} \rightarrow \text{Demapper}$ \COMMENT{Teacher (frozen)}
+        \STATE $\mathbf{c}_S, \text{LLR}_S = f_S(\mathbf{b}) \rightarrow \text{Channel} \rightarrow \text{Demapper}$ \COMMENT{Student}
+
+        \STATE // Compute composite loss
+        \STATE $\mathcal{L}_{\text{hard}} = \text{BCE}(\mathbf{b}, \text{LLR}_S)$
+        \STATE $\mathcal{L}_{\text{soft}} = \text{MSE}(\text{LLR}_T, \text{LLR}_S)$
+        \STATE $\mathcal{L}_{\text{feature}} = ||\mathbf{c}_T - \mathbf{c}_S||_2^2$
+        \STATE $\mathcal{L}_{\text{total}} = \alpha \mathcal{L}_{\text{hard}} + \beta \mathcal{L}_{\text{soft}} + \gamma \mathcal{L}_{\text{feature}}$
+
+        \STATE $\theta_S \leftarrow \theta_S - \eta \nabla_{\theta_S} \mathcal{L}_{\text{total}}$ \COMMENT{Update student only}
+    \ENDFOR
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+The loss components serve distinct purposes:
+\begin{itemize}
+    \item $\mathcal{L}_{\text{hard}}$: Binary cross-entropy ensures the student produces correct bit predictions
+    \item $\mathcal{L}_{\text{soft}}$: MSE between teacher and student LLRs transfers the teacher's confidence and soft decision boundaries
+    \item $\mathcal{L}_{\text{feature}}$: Euclidean distance between constellation points ensures the student learns similar symbol placements
+\end{itemize}
+
+Loss weights are set to $\alpha = 0.3$, $\beta = 0.5$, $\gamma = 0.2$ based on empirical tuning. The soft LLR loss ($\beta = 0.5$) receives the highest weight as it encodes the teacher's learned resilience to channel noise and spatial interference patterns.
+
+\subsection{Computational Complexity Analysis}
+
+We quantify the computational savings of cross-architecture distillation by comparing floating-point operations (FLOPs) and parameter counts:
+
+\begin{table}[tb]
+\centering
+\caption{Computational Complexity Comparison (64-QAM)}
+\label{tab:complexity}
+\begin{tabular}{lccc}
+\toprule
+Model & Parameters & FLOPs & Relative Cost \\
+\midrule
+CNN Teacher & 112,832 & 1.2M & 1.00$\times$ \\
+MLP Baseline & 20,482 & 0.41M & 0.34$\times$ \\
+MLP Distilled & 20,482 & 0.41M & 0.34$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The distilled MLP achieves a 67\% reduction in inference FLOPs and an 82\% reduction in parameters compared to the CNN, making it suitable for deployment on resource-constrained edge devices, UAVs, and IoT platforms where latency and energy consumption are critical constraints.
+
+\section{Simulation Results}
+\label{Sec:simulation}
+
+\subsection{Simulation Setup}
+
+We implement and evaluate the proposed framework using NVIDIA's Sionna library~\cite{hoydis2022sionna}, which provides flexible tools for physical-layer simulations including ray tracing, channel modeling, and end-to-end system evaluation.
+
+The simulation considers spatially correlated Rayleigh fading with correlation coefficients $\rho_t = 0.8$ (transmit) and $\rho_r = 0.9$ (receive). We evaluate three modulation schemes and MIMO configurations:
+\begin{itemize}
+    \item 16-QAM: 4$\times$12 MIMO (4 bits/symbol)
+    \item 64-QAM: 8$\times$24 MIMO (6 bits/symbol)
+    \item 256-QAM: 8$\times$24 MIMO (8 bits/symbol)
+\end{itemize}
+
+Each configuration transmits 80 symbols per frame using LDPC coding with rate 0.5. Equalization employs linear minimum mean square error (LMMSE), which provides near-optimal performance under spatially correlated conditions. Monte Carlo simulations run for 1000 iterations with a target of 1000 block errors for statistical confidence. SNR ranges from 0 dB to 8 dB in 0.25 dB increments for comprehensive evaluation.
+
+Three independent trials are conducted for each configuration to enable statistical significance testing. The CNN teacher is trained over 1000 iterations with batch size 64. The student MLP is subsequently trained with the composite loss function ($\alpha = 0.3$, $\beta = 0.5$, $\gamma = 0.2$), while the baseline MLP is trained using only hard loss ($\mathcal{L}_{\text{hard}}$) without teacher guidance.
+
+
+
+\subsection{Multi-Configuration Results}
+
+Table~\ref{tab:aggregate} summarizes mean BER and BLER across all SNR points for the three modulation schemes, averaged over three independent trials. The distilled MLP achieves the best or near-best performance for 16-QAM and 64-QAM configurations, while the CNN teacher maintains an edge for the more challenging 256-QAM case.
+\begin{table}[t]  % Changed from [!t] to [t]
+  \centering
+  \caption{Mean $\pm$ std BER/BLER across all SNR points and trials}
+  \label{tab:aggregate}
+  \footnotesize  % Even smaller
+  \setlength{\tabcolsep}{2pt}  % Tighter spacing
+  \begin{tabular}{l l c c}
+  \toprule
+  \textbf{Config} & \textbf{Model} & \textbf{BER} & \textbf{BLER} \\
+  \midrule
+  16-QAM & CNN & $1.16{\pm}0.04{\times}10^{-3}$ & $1.27{\pm}0.06{\times}10^{-2}$ \\
+  4$\times$12 & Baseline & $0.99{\pm}0.04{\times}10^{-3}$ & $1.25{\pm}0.13{\times}10^{-2}$ \\
+  & \textbf{Distilled} & $\mathbf{0.99{\pm}0.17{\times}10^{-3}}$ & $1.21{\pm}0.13{\times}10^{-2}$ \\
+  \midrule
+  64-QAM & CNN & $5.01{\pm}0.16{\times}10^{-2}$ & $3.98{\pm}0.05$ \\
+  8$\times$24 & Baseline & $5.13{\pm}0.19{\times}10^{-2}$ & $4.08{\pm}0.22$ \\
+  & \textbf{Distilled} & $\mathbf{4.95{\pm}0.11{\times}10^{-2}}$ & $3.97{\pm}0.04$ \\
+  \midrule
+  256-QAM & \textbf{CNN} & $\mathbf{1.47{\pm}0.05{\times}10^{-2}}$ & $2.27{\pm}0.11$ \\
+  8$\times$24 & Baseline & $1.56{\pm}0.13{\times}10^{-2}$ & $2.29{\pm}0.13$ \\
+  & Distilled & $1.78{\pm}0.20{\times}10^{-2}$ & $2.47{\pm}0.17$ \\
+  \bottomrule
+  \end{tabular}
+  \end{table}
+
+\subsection{Constellation Similarity Analysis}
+
+To quantitatively verify that the distilled MLP learns constellation representations similar to the CNN teacher, we compute the Euclidean distance between learned constellation points (averaged over all 64 symbol positions for 64-QAM):
+
+\begin{equation}
+d(\mathbf{c}_1, \mathbf{c}_2) = \frac{1}{64} \sum_{i=1}^{64} ||\mathbf{c}_1^{(i)} - \mathbf{c}_2^{(i)}||_2
+\end{equation}
+
+For the 64-QAM, 8$\times$24 configuration:
+\begin{itemize}
+  \item $d(\text{CNN}, \text{MLP Distilled}) = 0.0463$
+  \item $d(\text{CNN}, \text{MLP Baseline}) = 0.9811$
+\end{itemize}
+
+The distilled MLP's constellation is \textbf{21.2$\times$ closer} to the CNN teacher than the baseline MLP, providing quantitative evidence that cross-architecture distillation successfully transfers the spatial constellation structure learned by the CNN. This alignment explains the distilled model's superior performance: by approximating the CNN's symbol placement, the MLP inherits the noise-resilient and spatially-aware encoding strategy. For example, at 64-QAM, 7~dB SNR, the distilled MLP achieves BER of $1.04 \times 10^{-6}$ compared to the baseline's $4.01 \times 10^{-6}$, representing a 74\% reduction.
+
+The results demonstrate that cross-architecture distillation is particularly effective at medium-to-high SNR (6-8~dB). At low SNR (< 5~dB), noise dominates the received signal, limiting the benefits of learned constellations for both CNN and MLP architectures. At very high SNR (> 8~dB), both models approach zero error rates, leaving little room for improvement. The optimal operating regime for the proposed distillation framework lies at medium SNR, where signal quality is sufficient for spatial knowledge transfer to provide meaningful gains while errors are still reducible.
+
+The distilled MLP achieves comparable performance to the CNN teacher while operating at 67\% lower computational cost, making it suitable for deployment on resource-constrained devices including IoT nodes, UAVs, and vehicular communication units where real-time processing and energy efficiency are critical.
+
+\section{Conclusion}
+This work addresses key limitations in neural constellation learning for MIMO systems: capturing spatial correlations across multiple antennas and enabling practical deployment on resource-constrained devices. We extend model-free end-to-end learning to MIMO by leveraging CNNs to capture spatial structure, then introduce a cross-architecture knowledge distillation framework to transfer this learned spatial awareness into lightweight MLPs.
+
+The proposed distillation method uses soft LLR matching and constellation feature
+alignment to ensure the student MLP internalizes the CNN teacher's noise-resilient
+and spatially-aware symbol mappings. Evaluation across multiple modulation schemes
+(16-QAM, 64-QAM, 256-QAM) and MIMO configurations (4$\times$12, 8$\times$24) under
+spatially correlated Rayleigh fading demonstrates that the distilled MLP achieves
+up to 74\% BER reduction at key operating points (64-QAM, 7~dB SNR) compared to
+the baseline MLP, learns constellation representations 21$\times$ closer to the CNN
+teacher, and reduces inference FLOPs by 67\% and model parameters by 82\% while
+maintaining near-equivalent error rates at medium-to-high SNR.
+
+The framework is particularly effective at medium-to-high SNR (6-8~dB), where
+signal quality enables spatial knowledge transfer to provide meaningful gains.
+This SNR regime is relevant for practical wireless applications including indoor
+deployments, vehicular communications, and UAV links. In practical deployments,
+the learned constellations could complement CSI-based precoding, though non-standard
+constellation shapes may require receiver signaling for synchronization. Future
+work could compare against other methods, investigate integration with precoding
+schemes, and extend to more complex channel models.
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

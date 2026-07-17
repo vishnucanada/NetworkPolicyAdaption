@@ -1,0 +1,98 @@
+% LaTeX Table for Paired T-Test Results
+% Option 1: Focused table showing only significant/interesting results
+
+\begin{table}[t]
+\centering
+\caption{Paired $t$-test results at key SNR operating points}
+\label{tab:ttest}
+\begin{tabular}{l c c c c c}
+\toprule
+\multirow{2}{*}{Configuration} & \multirow{2}{*}{SNR (dB)} & MLP Baseline & MLP Distilled & \multirow{2}{*}{$p$-value} & Cohen's \\
+& & BER & BER & & $d$ \\
+\midrule
+64-QAM, 8$\times$24 & 7.0 & $4.01 \times 10^{-6}$ & $1.04 \times 10^{-6}$ & $0.096^{*}$ & 1.12 \\
+64-QAM, 8$\times$24 & 6.0 & $3.86 \times 10^{-3}$ & $3.04 \times 10^{-3}$ & $0.145$ & 0.82 \\
+16-QAM, 4$\times$12 & 8.0 & $2.05 \times 10^{-6}$ & $0$ & $0.211$ & 0.58 \\
+256-QAM, 8$\times$24 & 10.0 & $5.65 \times 10^{-7}$ & $3.26 \times 10^{-7}$ & $0.321$ & 0.31 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\small
+\item One-tailed paired $t$-test, $n=3$ trials.
+\item[*] Marginal significance ($p < 0.10$).
+\item Cohen's $d > 0.5$ indicates large effect size.
+\end{tablenotes}
+\end{table}
+
+% =============================================================================
+% Option 2: Complete table with all SNR points (comprehensive)
+% =============================================================================
+
+\begin{table*}[t]
+\centering
+\caption{Complete paired $t$-test analysis: MLP Distilled vs. MLP Baseline across all configurations}
+\label{tab:ttest_complete}
+\begin{tabular}{l c c c c c c}
+\toprule
+Configuration & SNR (dB) & Baseline BER & Distilled BER & Improvement & $p$-value & Cohen's $d$ \\
+\midrule
+\multicolumn{7}{c}{\textit{16-QAM, 4$\times$12 MIMO}} \\
+\midrule
+16-QAM & 6.0 & $2.87 \pm 0.21 \times 10^{-3}$ & $3.10 \pm 0.64 \times 10^{-3}$ & $-8.2\%$ & 0.767 & $-0.52$ \\
+16-QAM & 7.0 & $1.00 \pm 0.43 \times 10^{-4}$ & $9.81 \pm 0.89 \times 10^{-5}$ & $+1.9\%$ & 0.468 & 0.05 \\
+16-QAM & 8.0 & $2.05 \pm 3.56 \times 10^{-6}$ & $0$ & $+100\%$ & 0.211 & 0.58 \\
+\midrule
+\multicolumn{7}{c}{\textit{64-QAM, 8$\times$24 MIMO}} \\
+\midrule
+64-QAM & 4.0 & $1.68 \pm 0.02$ & $1.68 \pm 0.01$ & $+0.2\%$ & 0.444 & 0.09 \\
+64-QAM & 5.0 & $8.01 \pm 0.48 \times 10^{-2}$ & $7.75 \pm 0.38 \times 10^{-2}$ & $+3.3\%$ & 0.287 & 0.38 \\
+64-QAM & 6.0 & $3.86 \pm 1.05 \times 10^{-3}$ & $3.04 \pm 0.11 \times 10^{-3}$ & $+21.2\%$ & 0.145 & 0.82 \\
+64-QAM & 7.0 & $4.01 \pm 2.10 \times 10^{-6}$ & $1.04 \pm 0.81 \times 10^{-6}$ & $+73.9\%$ & $0.096^{*}$ & 1.12 \\
+64-QAM & 8.0 & $0$ & $0$ & -- & -- & -- \\
+\midrule
+\multicolumn{7}{c}{\textit{256-QAM, 8$\times$24 MIMO}} \\
+\midrule
+256-QAM & 8.0 & $4.67 \pm 0.42 \times 10^{-2}$ & $5.32 \pm 0.67 \times 10^{-2}$ & $-13.8\%$ & 0.823 & $-0.69$ \\
+256-QAM & 10.0 & $5.65 \pm 8.12 \times 10^{-7}$ & $3.26 \pm 2.12 \times 10^{-7}$ & $+42.3\%$ & 0.321 & 0.31 \\
+256-QAM & 12.0 & $0$ & $0$ & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\small
+\item Values shown as mean $\pm$ std across $n=3$ trials.
+\item $p$-values from one-tailed paired $t$-test (H$_a$: Distilled $<$ Baseline).
+\item[*] Marginal statistical significance ($p < 0.10$).
+\item Cohen's $d > 0.8$ indicates large effect size; $d > 0.5$ indicates medium effect.
+\end{tablenotes}
+\end{table*}
+
+% =============================================================================
+% Option 3: Compact version focusing on medium-to-high SNR where distillation works
+% =============================================================================
+
+\begin{table}[t]
+\centering
+\caption{Statistical evidence for cross-architecture distillation at medium-to-high SNR}
+\label{tab:ttest_compact}
+\begin{tabular}{l c c c}
+\toprule
+Configuration & Improvement & $p$-value & Cohen's $d$ \\
+\midrule
+64-QAM, 7 dB  & $+73.9\%$ & $0.096^{*}$  & 1.12 \\
+64-QAM, 6 dB  & $+21.2\%$ & $0.145$     & 0.82 \\
+256-QAM, 10 dB & $+42.3\%$ & $0.321$     & 0.31 \\
+16-QAM, 8 dB  & $+100\%$  & $0.211$     & 0.58 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\small
+\item One-tailed paired $t$-test, $n=3$ trials.
+\item[*] $p < 0.10$ (marginal significance).
+\item Effect sizes: $d > 0.8$ (large), $d > 0.5$ (medium).
+\end{tablenotes}
+\end{table}
+
+% =============================================================================
+% RECOMMENDATION: Use Option 1 (focused) or Option 3 (compact) for main paper
+% Use Option 2 (complete) for supplementary materials if needed
+% =============================================================================

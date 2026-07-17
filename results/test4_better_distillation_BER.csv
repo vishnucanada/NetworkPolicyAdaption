@@ -1,0 +1,9 @@
+Model,SNR_4dB_BER,SNR_5dB_BER,SNR_6dB_BER,SNR_7dB_BER,SNR_8dB_BER
+CNN_Teacher,0.1639567,0.07671916,0.00329442,5.32e-06,0.0
+MLP_Baseline,0.16215821,0.07925822,0.00354115,7.08e-06,0.0
+MLP_Better_Distilled,0.16518554,0.07532552,0.00387814,4.87e-06,0.0
+
+Key Findings,,,,,
+Distillation Error (MSE),0.00215265,,,,Excellent! 5x better than original (0.0107)
+Improvement @ 6dB,-9.52%,,,,Still NEGATIVE - performance degraded
+Success,NO,,,,Even excellent fidelity not enough

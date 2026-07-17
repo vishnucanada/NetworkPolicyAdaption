@@ -93,9 +93,7 @@ class MIMO_Fixed(tf.keras.Model):
         self.demapper = Demapper("app", constellation=self.constellation)
 
         # Channel setup - Increased correlation for added difficulty
-        #r_tx = exp_corr_mat(0.7, self.num_transmitter_antennas)  # Higher TX correlation
-        #r_rx = exp_corr_mat(0.85, self.num_receiver_antennas)    # Higher RX correlation
-        r_tx = exp_corr_mat(self.tx_corr, self.num_transmitter_antennas)  # Increased from 0.7
+        r_tx = exp_corr_mat(self.tx_corr, self.num_transmitter_antennas)  
         r_rx = exp_corr_mat(self.rx_corr, self.num_receiver_antennas)  
         self.spatial_corr = KroneckerModel(r_tx, r_rx)
         
@@ -319,7 +317,7 @@ if __name__ == "__main__":
         MODEL_DIR = config['model_dir']
         model_train = MIMO_Fixed(config=config,training=True)
 
-        trainer = Training(model_train, num_iterations=1000, batch_size=256)  # More iterations for 64-QAM
+        trainer = Training(model_train, num_iterations=1000, batch_size=32)  # More iterations for 64-QAM
         trainer.run_training()
         
         model_train.save_weights(MODEL_DIR)
@@ -336,7 +334,7 @@ if __name__ == "__main__":
         upper_bound = config['upper_bound']
         ebno_dbs = np.arange(lower_bound, upper_bound, 0.25)
 
-        batch_size = 256
+        batch_size = 32
         num_target_block_errors = 1000 
         max_mc_iter = 1000
 
@@ -356,3 +354,4 @@ if __name__ == "__main__":
         results['BLER'] = bler.numpy().tolist()
         with open(f'{RESULTS_DIR}{name}_mimo_results.yaml','w') as myfile:
             yaml.dump(results, myfile)        
+

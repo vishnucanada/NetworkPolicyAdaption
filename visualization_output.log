@@ -1,0 +1,297 @@
+WARNING:absl:At this time, the v2.11+ optimizer `tf.keras.optimizers.Adam` runs slowly on M1/M2 Macs, please use the legacy Keras optimizer instead, located at `tf.keras.optimizers.legacy.Adam`.
+WARNING:absl:At this time, the v2.11+ optimizer `tf.keras.optimizers.Adam` runs slowly on M1/M2 Macs, please use the legacy Keras optimizer instead, located at `tf.keras.optimizers.legacy.Adam`.
+================================================================================
+OPTION 5: CONSTELLATION VISUALIZATION + INTERMEDIATE SNR
+================================================================================
+
+Configuration: 64QAM_8x24
+This will take approximately 30 minutes...
+
+================================================================================
+STEP 1: Training Models (15 minutes)
+================================================================================
+
+[1/3] Training CNN Teacher...
+  Epoch 0/500 - Loss: 0.000358
+  Epoch 100/500 - Loss: -0.001104
+  Epoch 200/500 - Loss: 0.000012
+  Epoch 300/500 - Loss: 0.000586
+  Epoch 400/500 - Loss: 0.000318
+  ✓ CNN Teacher trained
+
+[2/3] Training MLP Baseline...
+  Epoch 0/500 - Loss: 0.001410
+  Epoch 100/500 - Loss: -0.000496
+  Epoch 200/500 - Loss: 0.000182
+  Epoch 300/500 - Loss: -0.000833
+  Epoch 400/500 - Loss: -0.000605
+  ✓ MLP Baseline trained
+
+[3/3] Training MLP Distilled...
+Training student MLP up to 500 epochs...
+Epoch 1/500 - Loss: 1.532343 (MSE: 1.209664, Power: 0.010150, Dist: 0.515507, Cos: 0.598508) - Patience: 0/100
+Epoch 2/500 - Loss: 0.331270 (MSE: 0.211222, Power: 0.046353, Dist: 0.181010, Cos: 0.063659) - Patience: 0/100
+Epoch 3/500 - Loss: 0.186430 (MSE: 0.129178, Power: 0.000179, Dist: 0.099675, Cos: 0.073250) - Patience: 0/100
+Epoch 4/500 - Loss: 0.102993 (MSE: 0.068297, Power: 0.002122, Dist: 0.061252, Cos: 0.030091) - Patience: 0/100
+Epoch 5/500 - Loss: 0.077074 (MSE: 0.050054, Power: 0.000574, Dist: 0.047930, Cos: 0.027679) - Patience: 0/100
+Epoch 6/500 - Loss: 0.093543 (MSE: 0.051197, Power: 0.025913, Dist: 0.054987, Cos: 0.018957) - Patience: 1/100
+Epoch 7/500 - Loss: 0.054766 (MSE: 0.037697, Power: 0.000878, Dist: 0.030176, Cos: 0.015409) - Patience: 0/100
+Epoch 8/500 - Loss: 0.119164 (MSE: 0.047720, Power: 0.077097, Dist: 0.063527, Cos: 0.011319) - Patience: 1/100
+Epoch 9/500 - Loss: 0.045619 (MSE: 0.027483, Power: 0.008893, Dist: 0.025492, Cos: 0.009430) - Patience: 0/100
+Epoch 10/500 - Loss: 0.024865 (MSE: 0.016899, Power: 0.000629, Dist: 0.014012, Cos: 0.006452) - Patience: 0/100
+Epoch 11/500 - Loss: 0.070005 (MSE: 0.029203, Power: 0.043724, Dist: 0.036118, Cos: 0.008814) - Patience: 1/100
+Epoch 12/500 - Loss: 0.023445 (MSE: 0.015454, Power: 0.002152, Dist: 0.012261, Cos: 0.007843) - Patience: 0/100
+Epoch 13/500 - Loss: 0.025450 (MSE: 0.012156, Power: 0.012269, Dist: 0.013398, Cos: 0.004596) - Patience: 1/100
+Epoch 14/500 - Loss: 0.016711 (MSE: 0.011278, Power: 0.001748, Dist: 0.008125, Cos: 0.004967) - Patience: 0/100
+Epoch 15/500 - Loss: 0.013649 (MSE: 0.008704, Power: 0.002327, Dist: 0.006887, Cos: 0.003385) - Patience: 0/100
+Epoch 16/500 - Loss: 0.011717 (MSE: 0.006863, Power: 0.003389, Dist: 0.005825, Cos: 0.002469) - Patience: 0/100
+Epoch 17/500 - Loss: 0.009021 (MSE: 0.006205, Power: 0.000470, Dist: 0.004456, Cos: 0.003528) - Patience: 0/100
+Epoch 18/500 - Loss: 0.018950 (MSE: 0.008469, Power: 0.010946, Dist: 0.009463, Cos: 0.002760) - Patience: 1/100
+Epoch 19/500 - Loss: 0.028783 (MSE: 0.009588, Power: 0.023981, Dist: 0.014019, Cos: 0.001951) - Patience: 2/100
+Epoch 20/500 - Loss: 0.005801 (MSE: 0.003733, Power: 0.001101, Dist: 0.002764, Cos: 0.001354) - Patience: 0/100
+Epoch 21/500 - Loss: 0.024932 (MSE: 0.007793, Power: 0.021340, Dist: 0.012714, Cos: 0.001123) - Patience: 1/100
+Epoch 22/500 - Loss: 0.006150 (MSE: 0.002752, Power: 0.003384, Dist: 0.003192, Cos: 0.001098) - Patience: 2/100
+Epoch 23/500 - Loss: 0.033288 (MSE: 0.009702, Power: 0.030614, Dist: 0.016263, Cos: 0.001470) - Patience: 3/100
+Epoch 24/500 - Loss: 0.009194 (MSE: 0.003400, Power: 0.006729, Dist: 0.004499, Cos: 0.001796) - Patience: 4/100
+Epoch 25/500 - Loss: 0.001879 (MSE: 0.001199, Power: 0.000182, Dist: 0.001018, Cos: 0.000794) - Patience: 0/100
+Epoch 26/500 - Loss: 0.004570 (MSE: 0.001852, Power: 0.003012, Dist: 0.002297, Cos: 0.000632) - Patience: 1/100
+Epoch 27/500 - Loss: 0.001708 (MSE: 0.001137, Power: 0.000177, Dist: 0.000849, Cos: 0.000572) - Patience: 0/100
+Epoch 28/500 - Loss: 0.001969 (MSE: 0.001133, Power: 0.000451, Dist: 0.001105, Cos: 0.000583) - Patience: 1/100
+Epoch 29/500 - Loss: 0.003475 (MSE: 0.001418, Power: 0.002353, Dist: 0.001682, Cos: 0.000395) - Patience: 2/100
+Epoch 30/500 - Loss: 0.003549 (MSE: 0.001341, Power: 0.002609, Dist: 0.001742, Cos: 0.000321) - Patience: 3/100
+Epoch 31/500 - Loss: 0.003070 (MSE: 0.001247, Power: 0.002211, Dist: 0.001354, Cos: 0.000405) - Patience: 4/100
+Epoch 32/500 - Loss: 0.020625 (MSE: 0.005666, Power: 0.019771, Dist: 0.010055, Cos: 0.000461) - Patience: 5/100
+Epoch 33/500 - Loss: 0.003914 (MSE: 0.001555, Power: 0.002748, Dist: 0.001880, Cos: 0.000443) - Patience: 6/100
+Epoch 34/500 - Loss: 0.002769 (MSE: 0.001028, Power: 0.002040, Dist: 0.001392, Cos: 0.000252) - Patience: 7/100
+Epoch 35/500 - Loss: 0.033017 (MSE: 0.008607, Power: 0.032379, Dist: 0.016407, Cos: 0.000166) - Patience: 8/100
+Epoch 36/500 - Loss: 0.001503 (MSE: 0.000735, Power: 0.000734, Dist: 0.000745, Cos: 0.000284) - Patience: 0/100
+Epoch 37/500 - Loss: 0.002932 (MSE: 0.001101, Power: 0.002253, Dist: 0.001354, Cos: 0.000267) - Patience: 1/100
+Epoch 38/500 - Loss: 0.010454 (MSE: 0.003009, Power: 0.009696, Dist: 0.005143, Cos: 0.000260) - Patience: 2/100
+Epoch 39/500 - Loss: 0.014147 (MSE: 0.003769, Power: 0.013567, Dist: 0.007157, Cos: 0.000170) - Patience: 3/100
+Epoch 40/500 - Loss: 0.000569 (MSE: 0.000376, Power: 0.000028, Dist: 0.000328, Cos: 0.000156) - Patience: 0/100
+Epoch 41/500 - Loss: 0.000842 (MSE: 0.000475, Power: 0.000239, Dist: 0.000454, Cos: 0.000196) - Patience: 1/100
+Epoch 42/500 - Loss: 0.009350 (MSE: 0.002573, Power: 0.008843, Dist: 0.004686, Cos: 0.000126) - Patience: 2/100
+Epoch 43/500 - Loss: 0.000880 (MSE: 0.000548, Power: 0.000145, Dist: 0.000471, Cos: 0.000244) - Patience: 3/100
+Epoch 44/500 - Loss: 0.051155 (MSE: 0.013092, Power: 0.050552, Dist: 0.025553, Cos: 0.000108) - Patience: 4/100
+Epoch 45/500 - Loss: 0.000673 (MSE: 0.000425, Power: 0.000123, Dist: 0.000338, Cos: 0.000184) - Patience: 5/100
+Epoch 46/500 - Loss: 0.003458 (MSE: 0.001097, Power: 0.002921, Dist: 0.001765, Cos: 0.000177) - Patience: 6/100
+Epoch 47/500 - Loss: 0.005980 (MSE: 0.001744, Power: 0.005477, Dist: 0.002964, Cos: 0.000154) - Patience: 7/100
+Epoch 48/500 - Loss: 0.015495 (MSE: 0.004110, Power: 0.014961, Dist: 0.007782, Cos: 0.000127) - Patience: 8/100
+Epoch 49/500 - Loss: 0.002244 (MSE: 0.000803, Power: 0.001732, Dist: 0.001115, Cos: 0.000183) - Patience: 9/100
+Epoch 50/500 - Loss: 0.009401 (MSE: 0.002607, Power: 0.008905, Dist: 0.004648, Cos: 0.000181) - Patience: 10/100
+Epoch 51/500 - Loss: 0.006798 (MSE: 0.002130, Power: 0.006022, Dist: 0.003269, Cos: 0.000224) - Patience: 11/100
+Epoch 52/500 - Loss: 0.003789 (MSE: 0.001395, Power: 0.002882, Dist: 0.001853, Cos: 0.000263) - Patience: 12/100
+Epoch 53/500 - Loss: 0.010067 (MSE: 0.003096, Power: 0.009006, Dist: 0.004865, Cos: 0.000353) - Patience: 13/100
+Epoch 54/500 - Loss: 0.003516 (MSE: 0.001507, Power: 0.002332, Dist: 0.001566, Cos: 0.000609) - Patience: 14/100
+Epoch 55/500 - Loss: 0.001346 (MSE: 0.000865, Power: 0.000217, Dist: 0.000660, Cos: 0.000426) - Patience: 15/100
+Epoch 56/500 - Loss: 0.001580 (MSE: 0.001029, Power: 0.000179, Dist: 0.000816, Cos: 0.000536) - Patience: 16/100
+Epoch 57/500 - Loss: 0.003202 (MSE: 0.001458, Power: 0.001846, Dist: 0.001505, Cos: 0.000686) - Patience: 17/100
+Epoch 58/500 - Loss: 0.022287 (MSE: 0.006354, Power: 0.020810, Dist: 0.010961, Cos: 0.000471) - Patience: 18/100
+Epoch 59/500 - Loss: 0.011170 (MSE: 0.003672, Power: 0.009359, Dist: 0.005508, Cos: 0.000639) - Patience: 19/100
+Epoch 60/500 - Loss: 0.016304 (MSE: 0.004681, Power: 0.015464, Dist: 0.007680, Cos: 0.000506) - Patience: 20/100
+Epoch 61/500 - Loss: 0.012588 (MSE: 0.003697, Power: 0.011211, Dist: 0.006493, Cos: 0.000393) - Patience: 21/100
+Epoch 62/500 - Loss: 0.004299 (MSE: 0.001877, Power: 0.002805, Dist: 0.001864, Cos: 0.000874) - Patience: 22/100
+Epoch 63/500 - Loss: 0.009846 (MSE: 0.003106, Power: 0.008500, Dist: 0.004907, Cos: 0.000368) - Patience: 23/100
+Epoch 64/500 - Loss: 0.014336 (MSE: 0.004146, Power: 0.013193, Dist: 0.007116, Cos: 0.000348) - Patience: 24/100
+Epoch 65/500 - Loss: 0.001689 (MSE: 0.001182, Power: 0.000149, Dist: 0.000703, Cos: 0.000810) - Patience: 25/100
+Epoch 66/500 - Loss: 0.001960 (MSE: 0.000784, Power: 0.001297, Dist: 0.001014, Cos: 0.000210) - Patience: 26/100
+Epoch 67/500 - Loss: 0.004723 (MSE: 0.001736, Power: 0.003572, Dist: 0.002303, Cos: 0.000503) - Patience: 27/100
+Epoch 68/500 - Loss: 0.019620 (MSE: 0.005269, Power: 0.019082, Dist: 0.009570, Cos: 0.000250) - Patience: 28/100
+Epoch 69/500 - Loss: 0.006334 (MSE: 0.002109, Power: 0.005339, Dist: 0.003020, Cos: 0.000452) - Patience: 29/100
+Epoch 70/500 - Loss: 0.006750 (MSE: 0.002388, Power: 0.005373, Dist: 0.003273, Cos: 0.000386) - Patience: 30/100
+Epoch 71/500 - Loss: 0.003800 (MSE: 0.001501, Power: 0.002653, Dist: 0.001880, Cos: 0.000326) - Patience: 31/100
+Epoch 72/500 - Loss: 0.017150 (MSE: 0.004779, Power: 0.016077, Dist: 0.008612, Cos: 0.000260) - Patience: 32/100
+Epoch 73/500 - Loss: 0.019706 (MSE: 0.005672, Power: 0.018437, Dist: 0.009551, Cos: 0.000397) - Patience: 33/100
+Epoch 74/500 - Loss: 0.013167 (MSE: 0.004113, Power: 0.011669, Dist: 0.006326, Cos: 0.000574) - Patience: 34/100
+Epoch 75/500 - Loss: 0.024213 (MSE: 0.006934, Power: 0.022305, Dist: 0.012123, Cos: 0.000652) - Patience: 35/100
+Epoch 76/500 - Loss: 0.002274 (MSE: 0.001262, Power: 0.000820, Dist: 0.001084, Cos: 0.000607) - Patience: 36/100
+Epoch 77/500 - Loss: 0.014076 (MSE: 0.004087, Power: 0.012895, Dist: 0.006988, Cos: 0.000481) - Patience: 37/100
+Epoch 78/500 - Loss: 0.002007 (MSE: 0.001201, Power: 0.000425, Dist: 0.001063, Cos: 0.000621) - Patience: 38/100
+Epoch 79/500 - Loss: 0.007927 (MSE: 0.002365, Power: 0.007156, Dist: 0.003903, Cos: 0.000327) - Patience: 39/100
+Epoch 80/500 - Loss: 0.005598 (MSE: 0.002291, Power: 0.003654, Dist: 0.002806, Cos: 0.000769) - Patience: 40/100
+Epoch 81/500 - Loss: 0.002369 (MSE: 0.001193, Power: 0.001106, Dist: 0.001181, Cos: 0.000320) - Patience: 41/100
+Epoch 82/500 - Loss: 0.002614 (MSE: 0.001297, Power: 0.001342, Dist: 0.001226, Cos: 0.000337) - Patience: 42/100
+Epoch 83/500 - Loss: 0.005687 (MSE: 0.001906, Power: 0.004613, Dist: 0.002860, Cos: 0.000442) - Patience: 43/100
+Epoch 84/500 - Loss: 0.004883 (MSE: 0.001732, Power: 0.003874, Dist: 0.002349, Cos: 0.000392) - Patience: 44/100
+Epoch 85/500 - Loss: 0.027294 (MSE: 0.007606, Power: 0.025658, Dist: 0.013627, Cos: 0.000454) - Patience: 45/100
+Epoch 86/500 - Loss: 0.001274 (MSE: 0.000656, Power: 0.000505, Dist: 0.000674, Cos: 0.000293) - Patience: 46/100
+Epoch 87/500 - Loss: 0.005783 (MSE: 0.001892, Power: 0.004731, Dist: 0.002980, Cos: 0.000347) - Patience: 47/100
+Epoch 88/500 - Loss: 0.000952 (MSE: 0.000558, Power: 0.000153, Dist: 0.000581, Cos: 0.000270) - Patience: 48/100
+Epoch 89/500 - Loss: 0.000766 (MSE: 0.000518, Power: 0.000017, Dist: 0.000431, Cos: 0.000240) - Patience: 49/100
+Epoch 90/500 - Loss: 0.007605 (MSE: 0.002168, Power: 0.007001, Dist: 0.003837, Cos: 0.000181) - Patience: 50/100
+Epoch 91/500 - Loss: 0.010585 (MSE: 0.002915, Power: 0.010008, Dist: 0.005283, Cos: 0.000250) - Patience: 51/100
+Epoch 92/500 - Loss: 0.005003 (MSE: 0.001546, Power: 0.004352, Dist: 0.002517, Cos: 0.000234) - Patience: 52/100
+Epoch 93/500 - Loss: 0.000861 (MSE: 0.000487, Power: 0.000286, Dist: 0.000409, Cos: 0.000255) - Patience: 53/100
+Epoch 94/500 - Loss: 0.005549 (MSE: 0.001600, Power: 0.005132, Dist: 0.002739, Cos: 0.000136) - Patience: 54/100
+Epoch 95/500 - Loss: 0.007231 (MSE: 0.001970, Power: 0.006858, Dist: 0.003636, Cos: 0.000141) - Patience: 55/100
+Epoch 96/500 - Loss: 0.000779 (MSE: 0.000367, Power: 0.000402, Dist: 0.000397, Cos: 0.000121) - Patience: 56/100
+Epoch 97/500 - Loss: 0.000633 (MSE: 0.000354, Power: 0.000203, Dist: 0.000319, Cos: 0.000185) - Patience: 57/100
+Epoch 98/500 - Loss: 0.003424 (MSE: 0.001080, Power: 0.002928, Dist: 0.001727, Cos: 0.000165) - Patience: 58/100
+Epoch 99/500 - Loss: 0.013332 (MSE: 0.003486, Power: 0.013019, Dist: 0.006643, Cos: 0.000142) - Patience: 59/100
+Epoch 100/500 - Loss: 0.002709 (MSE: 0.000889, Power: 0.002276, Dist: 0.001330, Cos: 0.000162) - Patience: 60/100
+Epoch 101/500 - Loss: 0.000518 (MSE: 0.000369, Power: 0.000011, Dist: 0.000255, Cos: 0.000163) - Patience: 0/100
+Epoch 102/500 - Loss: 0.001010 (MSE: 0.000543, Power: 0.000391, Dist: 0.000505, Cos: 0.000198) - Patience: 1/100
+Epoch 103/500 - Loss: 0.025263 (MSE: 0.006572, Power: 0.025021, Dist: 0.012330, Cos: 0.000150) - Patience: 2/100
+Epoch 104/500 - Loss: 0.016555 (MSE: 0.004555, Power: 0.015953, Dist: 0.007979, Cos: 0.000347) - Patience: 3/100
+Epoch 105/500 - Loss: 0.001776 (MSE: 0.000715, Power: 0.001205, Dist: 0.000859, Cos: 0.000284) - Patience: 4/100
+Epoch 106/500 - Loss: 0.000430 (MSE: 0.000272, Power: 0.000067, Dist: 0.000227, Cos: 0.000107) - Patience: 0/100
+Epoch 107/500 - Loss: 0.009369 (MSE: 0.002556, Power: 0.008974, Dist: 0.004615, Cos: 0.000184) - Patience: 1/100
+Epoch 108/500 - Loss: 0.002007 (MSE: 0.000742, Power: 0.001562, Dist: 0.000924, Cos: 0.000221) - Patience: 2/100
+Epoch 109/500 - Loss: 0.000789 (MSE: 0.000413, Power: 0.000368, Dist: 0.000350, Cos: 0.000170) - Patience: 3/100
+Epoch 110/500 - Loss: 0.074320 (MSE: 0.019029, Power: 0.073064, Dist: 0.037495, Cos: 0.000120) - Patience: 4/100
+Epoch 111/500 - Loss: 0.014216 (MSE: 0.003879, Power: 0.013573, Dist: 0.007055, Cos: 0.000223) - Patience: 5/100
+Epoch 112/500 - Loss: 0.037122 (MSE: 0.009658, Power: 0.036794, Dist: 0.018089, Cos: 0.000232) - Patience: 6/100
+Epoch 113/500 - Loss: 0.013830 (MSE: 0.003680, Power: 0.013348, Dist: 0.006926, Cos: 0.000133) - Patience: 7/100
+Epoch 114/500 - Loss: 0.004324 (MSE: 0.001366, Power: 0.003822, Dist: 0.002063, Cos: 0.000145) - Patience: 8/100
+Epoch 115/500 - Loss: 0.002459 (MSE: 0.000755, Power: 0.002145, Dist: 0.001241, Cos: 0.000109) - Patience: 9/100
+Epoch 116/500 - Loss: 0.028863 (MSE: 0.007545, Power: 0.028416, Dist: 0.014188, Cos: 0.000158) - Patience: 10/100
+Epoch 117/500 - Loss: 0.000532 (MSE: 0.000296, Power: 0.000185, Dist: 0.000253, Cos: 0.000170) - Patience: 11/100
+Epoch 118/500 - Loss: 0.017336 (MSE: 0.004564, Power: 0.016904, Dist: 0.008604, Cos: 0.000184) - Patience: 12/100
+Epoch 119/500 - Loss: 0.036050 (MSE: 0.009282, Power: 0.035753, Dist: 0.017754, Cos: 0.000145) - Patience: 13/100
+Epoch 120/500 - Loss: 0.003443 (MSE: 0.001059, Power: 0.002976, Dist: 0.001751, Cos: 0.000204) - Patience: 14/100
+Epoch 121/500 - Loss: 0.017092 (MSE: 0.004546, Power: 0.016546, Dist: 0.008471, Cos: 0.000377) - Patience: 15/100
+Epoch 122/500 - Loss: 0.020552 (MSE: 0.005460, Power: 0.020321, Dist: 0.009827, Cos: 0.000181) - Patience: 16/100
+Epoch 123/500 - Loss: 0.000511 (MSE: 0.000281, Power: 0.000204, Dist: 0.000228, Cos: 0.000140) - Patience: 17/100
+Epoch 124/500 - Loss: 0.000911 (MSE: 0.000392, Power: 0.000545, Dist: 0.000475, Cos: 0.000087) - Patience: 18/100
+Epoch 125/500 - Loss: 0.001593 (MSE: 0.000545, Power: 0.001313, Dist: 0.000762, Cos: 0.000113) - Patience: 19/100
+Epoch 126/500 - Loss: 0.005878 (MSE: 0.001646, Power: 0.005447, Dist: 0.002969, Cos: 0.000233) - Patience: 20/100
+Epoch 127/500 - Loss: 0.001341 (MSE: 0.000512, Power: 0.000934, Dist: 0.000692, Cos: 0.000155) - Patience: 21/100
+Epoch 128/500 - Loss: 0.033346 (MSE: 0.008552, Power: 0.032833, Dist: 0.016736, Cos: 0.000102) - Patience: 22/100
+Epoch 129/500 - Loss: 0.006667 (MSE: 0.001783, Power: 0.006428, Dist: 0.003322, Cos: 0.000090) - Patience: 23/100
+Epoch 130/500 - Loss: 0.056685 (MSE: 0.014445, Power: 0.056035, Dist: 0.028408, Cos: 0.000186) - Patience: 24/100
+Epoch 131/500 - Loss: 0.036296 (MSE: 0.009295, Power: 0.035828, Dist: 0.018147, Cos: 0.000131) - Patience: 25/100
+Epoch 132/500 - Loss: 0.000768 (MSE: 0.000447, Power: 0.000251, Dist: 0.000362, Cos: 0.000143) - Patience: 26/100
+Epoch 133/500 - Loss: 0.010147 (MSE: 0.002709, Power: 0.009976, Dist: 0.004876, Cos: 0.000122) - Patience: 27/100
+Epoch 134/500 - Loss: 0.001557 (MSE: 0.000567, Power: 0.001143, Dist: 0.000819, Cos: 0.000096) - Patience: 28/100
+Epoch 135/500 - Loss: 0.037780 (MSE: 0.009643, Power: 0.037312, Dist: 0.018943, Cos: 0.000089) - Patience: 29/100
+Epoch 136/500 - Loss: 0.001384 (MSE: 0.000463, Power: 0.001122, Dist: 0.000704, Cos: 0.000084) - Patience: 30/100
+Epoch 137/500 - Loss: 0.009484 (MSE: 0.002502, Power: 0.009258, Dist: 0.004690, Cos: 0.000078) - Patience: 31/100
+Epoch 138/500 - Loss: 0.002943 (MSE: 0.000847, Power: 0.002689, Dist: 0.001481, Cos: 0.000102) - Patience: 32/100
+Epoch 139/500 - Loss: 0.001806 (MSE: 0.000568, Power: 0.001537, Dist: 0.000914, Cos: 0.000127) - Patience: 33/100
+Epoch 140/500 - Loss: 0.000350 (MSE: 0.000239, Power: 0.000016, Dist: 0.000177, Cos: 0.000143) - Patience: 0/100
+Epoch 141/500 - Loss: 0.002309 (MSE: 0.000749, Power: 0.001959, Dist: 0.001134, Cos: 0.000135) - Patience: 1/100
+Epoch 142/500 - Loss: 0.000415 (MSE: 0.000247, Power: 0.000094, Dist: 0.000220, Cos: 0.000110) - Patience: 2/100
+Epoch 143/500 - Loss: 0.000366 (MSE: 0.000201, Power: 0.000102, Dist: 0.000203, Cos: 0.000136) - Patience: 3/100
+Epoch 144/500 - Loss: 0.004108 (MSE: 0.001202, Power: 0.003761, Dist: 0.002028, Cos: 0.000113) - Patience: 4/100
+Epoch 145/500 - Loss: 0.009711 (MSE: 0.002590, Power: 0.009423, Dist: 0.004803, Cos: 0.000078) - Patience: 5/100
+Epoch 146/500 - Loss: 0.016442 (MSE: 0.004300, Power: 0.016245, Dist: 0.008021, Cos: 0.000089) - Patience: 6/100
+Epoch 147/500 - Loss: 0.003813 (MSE: 0.001078, Power: 0.003541, Dist: 0.001911, Cos: 0.000094) - Patience: 7/100
+Epoch 148/500 - Loss: 0.003037 (MSE: 0.000916, Power: 0.002697, Dist: 0.001531, Cos: 0.000068) - Patience: 8/100
+Epoch 149/500 - Loss: 0.007376 (MSE: 0.001929, Power: 0.007211, Dist: 0.003669, Cos: 0.000074) - Patience: 9/100
+Epoch 150/500 - Loss: 0.001823 (MSE: 0.000608, Power: 0.001506, Dist: 0.000907, Cos: 0.000086) - Patience: 10/100
+Epoch 151/500 - Loss: 0.002560 (MSE: 0.000901, Power: 0.001980, Dist: 0.001314, Cos: 0.000120) - Patience: 11/100
+Epoch 152/500 - Loss: 0.001041 (MSE: 0.000717, Power: 0.000010, Dist: 0.000530, Cos: 0.000539) - Patience: 12/100
+Epoch 153/500 - Loss: 0.000994 (MSE: 0.000648, Power: 0.000153, Dist: 0.000475, Cos: 0.000327) - Patience: 13/100
+Epoch 154/500 - Loss: 0.021766 (MSE: 0.006159, Power: 0.020513, Dist: 0.010638, Cos: 0.000318) - Patience: 14/100
+Epoch 155/500 - Loss: 0.004202 (MSE: 0.001752, Power: 0.002783, Dist: 0.002027, Cos: 0.000456) - Patience: 15/100
+Epoch 156/500 - Loss: 0.009461 (MSE: 0.003034, Power: 0.008073, Dist: 0.004659, Cos: 0.000608) - Patience: 16/100
+Epoch 157/500 - Loss: 0.002384 (MSE: 0.001153, Power: 0.001166, Dist: 0.001219, Cos: 0.000381) - Patience: 17/100
+Epoch 158/500 - Loss: 0.011101 (MSE: 0.003353, Power: 0.009709, Dist: 0.005702, Cos: 0.000430) - Patience: 18/100
+Epoch 159/500 - Loss: 0.003269 (MSE: 0.001248, Power: 0.002336, Dist: 0.001656, Cos: 0.000256) - Patience: 19/100
+Epoch 160/500 - Loss: 0.059782 (MSE: 0.015664, Power: 0.058036, Dist: 0.030118, Cos: 0.000416) - Patience: 20/100
+Epoch 161/500 - Loss: 0.005013 (MSE: 0.001808, Power: 0.003826, Dist: 0.002527, Cos: 0.000284) - Patience: 21/100
+Epoch 162/500 - Loss: 0.006304 (MSE: 0.002142, Power: 0.005064, Dist: 0.003189, Cos: 0.000350) - Patience: 22/100
+Epoch 163/500 - Loss: 0.002144 (MSE: 0.001105, Power: 0.000893, Dist: 0.001085, Cos: 0.000500) - Patience: 23/100
+Epoch 164/500 - Loss: 0.006011 (MSE: 0.002238, Power: 0.004688, Dist: 0.002778, Cos: 0.000405) - Patience: 24/100
+Epoch 165/500 - Loss: 0.015587 (MSE: 0.004675, Power: 0.014452, Dist: 0.007282, Cos: 0.000443) - Patience: 25/100
+Epoch 166/500 - Loss: 0.009047 (MSE: 0.002878, Power: 0.008037, Dist: 0.004219, Cos: 0.000412) - Patience: 26/100
+Epoch 167/500 - Loss: 0.002396 (MSE: 0.001381, Power: 0.000888, Dist: 0.001059, Cos: 0.000416) - Patience: 27/100
+Epoch 168/500 - Loss: 0.062578 (MSE: 0.016587, Power: 0.060852, Dist: 0.031029, Cos: 0.000509) - Patience: 28/100
+Epoch 169/500 - Loss: 0.018870 (MSE: 0.005535, Power: 0.017264, Dist: 0.009295, Cos: 0.000553) - Patience: 29/100
+Epoch 170/500 - Loss: 0.002828 (MSE: 0.001395, Power: 0.001237, Dist: 0.001527, Cos: 0.000518) - Patience: 30/100
+Epoch 171/500 - Loss: 0.007151 (MSE: 0.002316, Power: 0.005938, Dist: 0.003638, Cos: 0.000477) - Patience: 31/100
+Epoch 172/500 - Loss: 0.001478 (MSE: 0.000987, Power: 0.000200, Dist: 0.000689, Cos: 0.000461) - Patience: 32/100
+Epoch 173/500 - Loss: 0.001276 (MSE: 0.000860, Power: 0.000086, Dist: 0.000582, Cos: 0.000816) - Patience: 33/100
+Epoch 174/500 - Loss: 0.004162 (MSE: 0.001757, Power: 0.002645, Dist: 0.002006, Cos: 0.000800) - Patience: 34/100
+Epoch 175/500 - Loss: 0.001003 (MSE: 0.000635, Power: 0.000103, Dist: 0.000570, Cos: 0.000323) - Patience: 35/100
+Epoch 176/500 - Loss: 0.010161 (MSE: 0.003369, Power: 0.008345, Dist: 0.005068, Cos: 0.000854) - Patience: 36/100
+Epoch 177/500 - Loss: 0.004496 (MSE: 0.001520, Power: 0.003702, Dist: 0.002181, Cos: 0.000345) - Patience: 37/100
+Epoch 178/500 - Loss: 0.002371 (MSE: 0.001305, Power: 0.000857, Dist: 0.001156, Cos: 0.000592) - Patience: 38/100
+Epoch 179/500 - Loss: 0.002637 (MSE: 0.001325, Power: 0.001345, Dist: 0.001194, Cos: 0.000433) - Patience: 39/100
+Epoch 180/500 - Loss: 0.011269 (MSE: 0.003329, Power: 0.010161, Dist: 0.005647, Cos: 0.000363) - Patience: 40/100
+Epoch 181/500 - Loss: 0.003147 (MSE: 0.001416, Power: 0.001877, Dist: 0.001512, Cos: 0.000358) - Patience: 41/100
+Epoch 182/500 - Loss: 0.011869 (MSE: 0.003560, Power: 0.010570, Dist: 0.005988, Cos: 0.000307) - Patience: 42/100
+Epoch 183/500 - Loss: 0.003382 (MSE: 0.001556, Power: 0.002079, Dist: 0.001509, Cos: 0.000317) - Patience: 43/100
+Epoch 184/500 - Loss: 0.001848 (MSE: 0.001106, Power: 0.000480, Dist: 0.000892, Cos: 0.000558) - Patience: 44/100
+Epoch 185/500 - Loss: 0.000988 (MSE: 0.000710, Power: 0.000065, Dist: 0.000439, Cos: 0.000257) - Patience: 45/100
+Epoch 186/500 - Loss: 0.001504 (MSE: 0.000827, Power: 0.000626, Dist: 0.000655, Cos: 0.000372) - Patience: 46/100
+Epoch 187/500 - Loss: 0.001494 (MSE: 0.000856, Power: 0.000479, Dist: 0.000700, Cos: 0.000490) - Patience: 47/100
+Epoch 188/500 - Loss: 0.001008 (MSE: 0.000715, Power: 0.000010, Dist: 0.000510, Cos: 0.000335) - Patience: 48/100
+Epoch 189/500 - Loss: 0.001466 (MSE: 0.000800, Power: 0.000577, Dist: 0.000711, Cos: 0.000211) - Patience: 49/100
+Epoch 190/500 - Loss: 0.001280 (MSE: 0.000895, Power: 0.000018, Dist: 0.000688, Cos: 0.000318) - Patience: 50/100
+Epoch 191/500 - Loss: 0.015139 (MSE: 0.004221, Power: 0.014218, Dist: 0.007580, Cos: 0.000193) - Patience: 51/100
+Epoch 192/500 - Loss: 0.000955 (MSE: 0.000703, Power: 0.000026, Dist: 0.000433, Cos: 0.000229) - Patience: 52/100
+Epoch 193/500 - Loss: 0.002019 (MSE: 0.000946, Power: 0.001095, Dist: 0.000988, Cos: 0.000313) - Patience: 53/100
+Epoch 194/500 - Loss: 0.001047 (MSE: 0.000611, Power: 0.000244, Dist: 0.000565, Cos: 0.000325) - Patience: 54/100
+Epoch 195/500 - Loss: 0.028119 (MSE: 0.007581, Power: 0.027232, Dist: 0.013750, Cos: 0.000475) - Patience: 55/100
+Epoch 196/500 - Loss: 0.003789 (MSE: 0.001572, Power: 0.002378, Dist: 0.001875, Cos: 0.000907) - Patience: 56/100
+Epoch 197/500 - Loss: 0.002372 (MSE: 0.000998, Power: 0.001435, Dist: 0.001187, Cos: 0.000632) - Patience: 57/100
+Epoch 198/500 - Loss: 0.005765 (MSE: 0.002221, Power: 0.004095, Dist: 0.002841, Cos: 0.000762) - Patience: 58/100
+Epoch 199/500 - Loss: 0.002200 (MSE: 0.000979, Power: 0.001230, Dist: 0.001103, Cos: 0.000547) - Patience: 59/100
+Epoch 200/500 - Loss: 0.038611 (MSE: 0.010328, Power: 0.037082, Dist: 0.019305, Cos: 0.000895) - Patience: 60/100
+Epoch 201/500 - Loss: 0.006516 (MSE: 0.002023, Power: 0.005630, Dist: 0.003231, Cos: 0.000630) - Patience: 61/100
+Epoch 202/500 - Loss: 0.004777 (MSE: 0.001795, Power: 0.003505, Dist: 0.002361, Cos: 0.000486) - Patience: 62/100
+Epoch 203/500 - Loss: 0.004171 (MSE: 0.001417, Power: 0.003329, Dist: 0.002089, Cos: 0.000460) - Patience: 63/100
+Epoch 204/500 - Loss: 0.001540 (MSE: 0.001054, Power: 0.000160, Dist: 0.000698, Cos: 0.000568) - Patience: 64/100
+Epoch 205/500 - Loss: 0.018452 (MSE: 0.004959, Power: 0.017801, Dist: 0.009101, Cos: 0.000419) - Patience: 65/100
+Epoch 206/500 - Loss: 0.009749 (MSE: 0.003045, Power: 0.008737, Dist: 0.004547, Cos: 0.000621) - Patience: 66/100
+Epoch 207/500 - Loss: 0.001035 (MSE: 0.000621, Power: 0.000227, Dist: 0.000541, Cos: 0.000301) - Patience: 67/100
+Epoch 208/500 - Loss: 0.001140 (MSE: 0.000700, Power: 0.000200, Dist: 0.000601, Cos: 0.000395) - Patience: 68/100
+Epoch 209/500 - Loss: 0.021573 (MSE: 0.005695, Power: 0.021070, Dist: 0.010623, Cos: 0.000319) - Patience: 69/100
+Epoch 210/500 - Loss: 0.032645 (MSE: 0.008630, Power: 0.031586, Dist: 0.016374, Cos: 0.000350) - Patience: 70/100
+Epoch 211/500 - Loss: 0.000583 (MSE: 0.000409, Power: 0.000013, Dist: 0.000296, Cos: 0.000204) - Patience: 71/100
+Epoch 212/500 - Loss: 0.001594 (MSE: 0.000906, Power: 0.000534, Dist: 0.000745, Cos: 0.000488) - Patience: 72/100
+Epoch 213/500 - Loss: 0.002315 (MSE: 0.000907, Power: 0.001562, Dist: 0.001168, Cos: 0.000435) - Patience: 73/100
+Epoch 214/500 - Loss: 0.044532 (MSE: 0.011639, Power: 0.043360, Dist: 0.022374, Cos: 0.000261) - Patience: 74/100
+Epoch 215/500 - Loss: 0.018451 (MSE: 0.004930, Power: 0.017746, Dist: 0.009228, Cos: 0.000330) - Patience: 75/100
+Epoch 216/500 - Loss: 0.039721 (MSE: 0.010615, Power: 0.038849, Dist: 0.019296, Cos: 0.000335) - Patience: 76/100
+Epoch 217/500 - Loss: 0.007500 (MSE: 0.002508, Power: 0.006178, Dist: 0.003692, Cos: 0.000568) - Patience: 77/100
+Epoch 218/500 - Loss: 0.001010 (MSE: 0.000688, Power: 0.000128, Dist: 0.000460, Cos: 0.000278) - Patience: 78/100
+Epoch 219/500 - Loss: 0.016323 (MSE: 0.004597, Power: 0.015583, Dist: 0.007798, Cos: 0.000354) - Patience: 79/100
+Epoch 220/500 - Loss: 0.001177 (MSE: 0.000665, Power: 0.000419, Dist: 0.000527, Cos: 0.000397) - Patience: 80/100
+Epoch 221/500 - Loss: 0.006180 (MSE: 0.001884, Power: 0.005507, Dist: 0.003057, Cos: 0.000149) - Patience: 81/100
+Epoch 222/500 - Loss: 0.001095 (MSE: 0.000805, Power: 0.000004, Dist: 0.000469, Cos: 0.000537) - Patience: 82/100
+Epoch 223/500 - Loss: 0.002457 (MSE: 0.000963, Power: 0.001703, Dist: 0.001238, Cos: 0.000237) - Patience: 83/100
+Epoch 224/500 - Loss: 0.003265 (MSE: 0.001397, Power: 0.001949, Dist: 0.001684, Cos: 0.000515) - Patience: 84/100
+Epoch 225/500 - Loss: 0.001665 (MSE: 0.000793, Power: 0.000914, Dist: 0.000788, Cos: 0.000211) - Patience: 85/100
+Epoch 226/500 - Loss: 0.002046 (MSE: 0.000939, Power: 0.001102, Dist: 0.001025, Cos: 0.000436) - Patience: 86/100
+Epoch 227/500 - Loss: 0.005913 (MSE: 0.001793, Power: 0.005228, Dist: 0.002942, Cos: 0.000346) - Patience: 87/100
+Epoch 228/500 - Loss: 0.004002 (MSE: 0.001454, Power: 0.003078, Dist: 0.001947, Cos: 0.000348) - Patience: 88/100
+Epoch 229/500 - Loss: 0.001873 (MSE: 0.001070, Power: 0.000522, Dist: 0.000938, Cos: 0.000723) - Patience: 89/100
+Epoch 230/500 - Loss: 0.006635 (MSE: 0.002023, Power: 0.006000, Dist: 0.003178, Cos: 0.000235) - Patience: 90/100
+Epoch 231/500 - Loss: 0.009752 (MSE: 0.002827, Power: 0.008850, Dist: 0.004901, Cos: 0.000493) - Patience: 91/100
+Epoch 232/500 - Loss: 0.001112 (MSE: 0.000659, Power: 0.000358, Dist: 0.000508, Cos: 0.000200) - Patience: 92/100
+Epoch 233/500 - Loss: 0.022368 (MSE: 0.005971, Power: 0.021518, Dist: 0.011221, Cos: 0.000274) - Patience: 93/100
+Epoch 234/500 - Loss: 0.001064 (MSE: 0.000731, Power: 0.000117, Dist: 0.000486, Cos: 0.000316) - Patience: 94/100
+Epoch 235/500 - Loss: 0.010125 (MSE: 0.002888, Power: 0.009601, Dist: 0.004839, Cos: 0.000173) - Patience: 95/100
+Epoch 236/500 - Loss: 0.002322 (MSE: 0.000868, Power: 0.001641, Dist: 0.001214, Cos: 0.000269) - Patience: 96/100
+Epoch 237/500 - Loss: 0.005638 (MSE: 0.001591, Power: 0.005309, Dist: 0.002760, Cos: 0.000124) - Patience: 97/100
+Epoch 238/500 - Loss: 0.000879 (MSE: 0.000459, Power: 0.000298, Dist: 0.000469, Cos: 0.000363) - Patience: 98/100
+Epoch 239/500 - Loss: 0.002110 (MSE: 0.000732, Power: 0.001709, Dist: 0.001026, Cos: 0.000109) - Patience: 99/100
+Epoch 240/500 - Loss: 0.003135 (MSE: 0.001045, Power: 0.002507, Dist: 0.001601, Cos: 0.000368) - Patience: 100/100
+Early stopping at epoch 240
+✅ Restored best weights (loss: 0.000350)
+  ✓ MLP Distilled trained
+
+================================================================================
+STEP 2: Extracting Constellation Points (1 minute)
+================================================================================
+CNN Constellation shape: (64,)
+MLP Baseline Constellation shape: (64,)
+MLP Distilled Constellation shape: (64,)
+
+Constellation Euclidean Distances:
+  CNN ↔ MLP Distilled:  0.0463
+  CNN ↔ MLP Baseline:   0.9811
+  MLP Baseline ↔ MLP Distilled: 0.9769
+
+✓ MLP Distilled constellation is CLOSER to CNN than MLP Baseline!
+  This proves distillation transfers CNN's learned constellation.
+
+================================================================================
+STEP 3: Creating Constellation Visualizations (2 minutes)
+================================================================================
+Traceback (most recent call last):
+  File "/Users/vishnu/Desktop/Projects/NetworkPolicyAdaption/visualization_and_snr_test.py", line 163, in <module>
+    ax.scatter(cnn_constellation[:, 0], cnn_constellation[:, 1],
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
